@@ -1,0 +1,14 @@
+name: Semantic PR title
+
+on:
+  pull_request:
+    branches:
+      - main
+    types:
+      - opened
+      - edited
+      - synchronize
+
+jobs:
+  semantic-pr-title:
+    uses: ExEr7um/workflows/.github/workflows/semantic-pr-title.yml@v0.13.1
