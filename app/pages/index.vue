@@ -58,7 +58,7 @@ const result = computed(() => {
       :class="
         titles
           ? 'h-96 sm:h-112'
-          : 'h-dvh lg:left-1/2 lg:mask-b-from-80% lg:mask-l-from-65% lg:mask-l-to-100%'
+          : 'h-dvh lg:left-1/2 lg:h-[calc(100dvh-12rem)] lg:mask-b-from-75% lg:mask-l-from-65% lg:mask-l-to-100%'
       "
       :posters="posters.length > 0 ? posters : POPULAR_POSTERS"
       :progress="isLoading ? progress : 1"
@@ -101,11 +101,8 @@ const result = computed(() => {
 
       <!-- First screen -->
       <TheSheet v-else class="mt-[34dvh] lg:mt-0" is-mobile-only>
-        <main class="grow">
-          <!-- The next section is slightly visible, so it is clear that the page scrolls -->
-          <div
-            class="flex flex-col justify-center gap-8 py-8 lg:min-h-[calc(100dvh-12rem)] lg:max-w-xl lg:py-0 xl:max-w-2xl"
-          >
+        <main class="flex grow flex-col">
+          <div class="flex grow flex-col justify-center gap-8 py-8 lg:max-w-xl xl:max-w-2xl">
             <ProfileProgress v-if="isLoading && profile" :profile :progress />
 
             <template v-else>
@@ -148,7 +145,7 @@ const result = computed(() => {
             </template>
           </div>
 
-          <ExportGuide />
+          <ExportQuestions class="py-6" />
         </main>
         <TheFooter />
       </TheSheet>
