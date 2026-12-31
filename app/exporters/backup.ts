@@ -2,6 +2,9 @@ import type { Exporter } from "~/exporters/context"
 
 import { toCsv } from "~/exporters/csv"
 
+/** Without it Excel does not show Cyrillic */
+const BYTE_ORDER_MARK = "\u{FEFF}"
+
 const COLUMNS = [
   "type",
   "status",
@@ -93,7 +96,7 @@ export const exportToTable: Exporter = (context) => {
 
   return {
     files: toCsv(COLUMNS, rows).map((content) => ({
-      content,
+      content: BYTE_ORDER_MARK + content,
       contentType: "text/csv",
       kind: "library",
       name: `${context.username}-must.csv`,
