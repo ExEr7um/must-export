@@ -1,0 +1,9 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "assets": { "binding": "ASSETS", "directory": "./.output/public/" },
+  "compatibility_date": "2026-12-01",
+  "d1_databases": [{ "binding": "DB", "database_name": "must-export" }],
+  "main": "./.output/server/index.mjs",
+  "name": "must-export",
+  "observability": { "enabled": true },
+}
