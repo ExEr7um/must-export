@@ -1,0 +1,108 @@
+import type { ExportTarget } from "~/types/export"
+
+import { MOVIE, PROFILE, SHOW } from "#tests/constants"
+import Index from "~/pages/index.vue"
+
+const { fetchProfile, loadLibrary } = vi.hoisted(() => ({
+  fetchProfile: vi.fn<() => Promise<unknown>>(),
+  loadLibrary: vi.fn<() => Promise<unknown>>(),
+}))
+
+vi.mock("~/utils/must", () => ({ fetchProfile }))
+vi.mock("~/utils/loadLibrary", () => ({ default: loadLibrary }))
+
+describe("main page", () => {
+  let wrapper: VueWrapper
+
+  /**
+   * Selects a service.
+   *
+   * @param target - Service to export to
+   */
+  async function selectTarget(target: ExportTarget) {
+    await wrapper.find(`[data-testid=targets] [value=${target}]`).setValue()
+  }
+
+  /**
+   * Fills the form and waits for the result.
+   *
+   * @param link - Text for the field
+   */
+  async function submit(link: string) {
+    await wrapper.find("[data-testid=link]").setValue(link)
+    await wrapper.find("form").trigger("submit")
+    await flushPromises()
+  }
+
+  beforeEach(async () => {
+    clearNuxtState()
+    vi.resetAllMocks()
+    fetchProfile.mockResolvedValue(PROFILE)
+    loadLibrary.mockResolvedValue([MOVIE, SHOW])
+    wrapper = await mountSuspended(Index)
+  })
+
+  afterEach(() => wrapper.unmount())
+
+  test("does not send a request without a username", async () => {
+    await submit("https://example.com/")
+
+    expect(fetchProfile).not.toHaveBeenCalled()
+    expect(wrapper.text()).toContain("Paste a link")
+  })
+
+  test("goes from a link to files", async () => {
+    await submit("https://mustapp.com/@user")
+
+    expect(fetchProfile).toHaveBeenCalledWith("user")
+    expect(wrapper.findAll("[data-testid=stat]").map((stat) => stat.text())).toStrictEqual([
+      "1",
+      "1",
+      "2",
+      "0",
+    ])
+    expect(wrapper.find("[data-testid=files]").text()).toContain("for Trakt")
+
+    await selectTarget("letterboxd")
+
+    expect(wrapper.findAll("[data-testid=download]").map((button) => button.text())).toStrictEqual([
+      "Download watched",
+    ])
+    expect(wrapper.find("[data-testid=unsupported]").text()).toContain("left out: 1")
+  })
+
+  test("offers to omit dates only when there are bulk marks", async () => {
+    await submit("user")
+    expect(wrapper.find("[data-testid=bulk]").exists()).toBeFalsy()
+
+    loadLibrary.mockResolvedValue(Array.from({ length: 10 }, (_, id) => ({ ...MOVIE, id })))
+    await wrapper.find("[data-testid=reset]").trigger("click")
+    await submit("user")
+
+    expect(wrapper.find("[data-testid=bulk]").exists()).toBeTruthy()
+
+    await selectTarget("json")
+
+    expect(wrapper.find("[data-testid=bulk]").exists()).toBeFalsy()
+  })
+
+  test("explains that the profile is private", async () => {
+    fetchProfile.mockResolvedValue({ ...PROFILE, isPrivate: true })
+    await submit("user")
+
+    expect(wrapper.find("[data-testid=error]").text()).toContain("The profile is private")
+    expect(loadLibrary).not.toHaveBeenCalled()
+  })
+
+  test("loads the profile again after an error", async () => {
+    loadLibrary.mockRejectedValueOnce(new Error("Network"))
+    await submit("user")
+
+    expect(wrapper.find("[data-testid=error]").text()).toContain("did not load")
+
+    await submit("user")
+
+    expect(wrapper.find("[data-testid=error]").exists()).toBeFalsy()
+    expect(wrapper.find("[data-testid=targets]").exists()).toBeTruthy()
+  })
+})
