@@ -70,33 +70,33 @@ en:
     description: The same copy as a table
     label: CSV
   imdb:
-    description: Ratings and the watchlist for services that read IMDb files
+    description: Ratings and the Want list for services that read IMDb files
     label: IMDb
   json:
     description: A full copy of everything Must stores
     label: JSON
   legend: Where to?
   letterboxd:
-    description: Movies with dates, ratings and reviews, and the watchlist
+    description: Movies with dates, ratings and reviews, and the Want list
     label: Letterboxd
   trakt:
-    description: Movies, every episode with its own date, ratings and the watchlist
+    description: Movies, every episode with its own date, ratings and the Want list
     label: Trakt
 ru:
   csv:
     description: Та же копия в виде таблицы
     label: CSV
   imdb:
-    description: Оценки и планы для сервисов, которые читают файлы IMDb
+    description: Оценки и список «Посмотрю» для сервисов, которые читают файлы IMDb
     label: IMDb
   json:
     description: Полная копия всего, что хранит Must
     label: JSON
-  legend: Куда переносим?
+  legend: Куда экспортируем?
   letterboxd:
-    description: Фильмы с датами, оценками и рецензиями, а также планы
+    description: Фильмы с датами, оценками и отзывами, список «Посмотрю»
     label: Letterboxd
   trakt:
-    description: Фильмы, каждая серия со своей датой, оценки и планы
+    description: Фильмы, каждый эпизод со своей датой, оценки и список «Посмотрю»
     label: Trakt
 </i18n>

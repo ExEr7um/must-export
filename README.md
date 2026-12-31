@@ -1,6 +1,6 @@
 # Must Export
 
-Export your [Must](https://mustapp.com) history to other trackers without losing dates. Paste a link to a public profile, choose a service and download the files.
+Export your [Must](https://mustapp.com) history to other trackers without losing dates. Paste a link to a public profile or its username, choose a service and download the files.
 
 | Target      | Movies | Episodes with dates | Ratings                   | Reviews | Watchlist |
 | ----------- | ------ | ------------------- | ------------------------- | ------- | --------- |

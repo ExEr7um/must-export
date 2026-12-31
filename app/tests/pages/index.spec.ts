@@ -48,7 +48,7 @@ describe("main page", () => {
     await submit("https://example.com/")
 
     expect(fetchProfile).not.toHaveBeenCalled()
-    expect(wrapper.text()).toContain("Paste a link")
+    expect(wrapper.text()).toContain("Paste mustapp.com/@username")
   })
 
   test("goes from a link to files", async () => {
@@ -56,17 +56,17 @@ describe("main page", () => {
 
     expect(fetchProfile).toHaveBeenCalledWith("user")
     expect(wrapper.findAll("[data-testid=stat]").map((stat) => stat.text())).toStrictEqual([
+      "0",
       "1",
       "1",
       "2",
-      "0",
     ])
     expect(wrapper.find("[data-testid=files]").text()).toContain("for Trakt")
 
     await selectTarget("letterboxd")
 
     expect(wrapper.findAll("[data-testid=download]").map((button) => button.text())).toStrictEqual([
-      "Download watched",
+      "Download Watched",
     ])
     expect(wrapper.find("[data-testid=unsupported]").text()).toContain("left out: 1")
   })

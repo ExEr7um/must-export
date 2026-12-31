@@ -21,10 +21,10 @@ const stats = computed(() => {
   const episodes = shows.flatMap(({ seasons }) => seasons.flatMap((season) => season.episodes))
 
   return [
-    { count: watched.length - shows.length, name: "movies" },
+    { count: titles.length - watched.length, name: "want" },
+    { count: watched.length - shows.length, name: "watched" },
     { count: shows.length, name: "shows" },
     { count: episodes.length, name: "episodes" },
-    { count: titles.length - watched.length, name: "want" },
   ]
 })
 </script>
@@ -49,10 +49,10 @@ const stats = computed(() => {
       />
     </div>
 
-    <!-- Same row of numbers as in the Must app -->
-    <dl class="flex gap-x-6 text-center max-sm:w-full max-sm:justify-between sm:gap-x-12">
+    <!-- Same row of numbers as in the Must app, with the same names -->
+    <dl class="flex gap-x-2 text-center max-sm:w-full max-sm:justify-between sm:gap-x-12">
       <div v-for="{ count, name } in stats" :key="name" class="flex flex-col-reverse">
-        <dt class="text-sm font-semibold text-muted sm:text-base">{{ t(name, count) }}</dt>
+        <dt class="text-xs font-semibold text-muted sm:text-base">{{ t(name) }}</dt>
         <dd
           class="text-2xl font-bold tracking-tight text-highlighted tabular-nums sm:text-4xl"
           data-testid="stat"
@@ -66,15 +66,15 @@ const stats = computed(() => {
 
 <i18n lang="yaml">
 en:
-  episodes: episode | episodes
-  movies: movie | movies
+  episodes: Episodes
   reset: Another profile
-  shows: show | shows
-  want: in the watchlist
+  shows: Series
+  want: Want
+  watched: Watched
 ru:
-  episodes: серия | серии | серий
-  movies: фильм | фильма | фильмов
+  episodes: Эпизоды
   reset: Другой профиль
-  shows: сериал | сериала | сериалов
-  want: в планах
+  shows: Сериалы
+  want: Посмотрю
+  watched: Просмотрены
 </i18n>

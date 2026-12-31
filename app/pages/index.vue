@@ -126,34 +126,34 @@ en:
   bulk:
     description: There is {count} day when you marked 10 or more movies and seasons. It looks like a transfer of an old list, not real watch dates. | There are {count} days when you marked 10 or more movies and seasons. It looks like a transfer of an old list, not real watch dates.
     label: Export bulk marks without a date
-  description: Movies, episodes and ratings move to Trakt, Letterboxd and other services in a minute.
+  description: Movies, series and ratings move to Trakt, Letterboxd and other services in a minute.
   errors:
     failed:
       description: Must or TMDB did not respond. Load the profile again, what was already found will load faster.
-      title: The library did not load
+      title: The profile did not load
     notFound:
-      description: Check the link. You can copy it from your profile in Must.
+      description: Check the link or the username. You can copy the link from your profile in Must.
       title: There is no such profile
     private:
       description: Open the profile in the settings of Must and load it again.
       title: The profile is private
   subtitle: with every date
-  title: Take your history out of Must
+  title: Export your Must history
 ru:
   bulk:
     description: Есть {count} день, когда было отмечено 10 и больше фильмов и сезонов. Похоже на перенос старого списка, а не на настоящие даты просмотра. | Есть {count} дня, когда было отмечено 10 и больше фильмов и сезонов. Похоже на перенос старого списка, а не на настоящие даты просмотра. | Есть {count} дней, когда было отмечено 10 и больше фильмов и сезонов. Похоже на перенос старого списка, а не на настоящие даты просмотра.
     label: Экспортировать массовые отметки без даты
-  description: Фильмы, серии и оценки переедут в Trakt, Letterboxd и другие сервисы за минуту.
+  description: Фильмы, сериалы и оценки переедут в Trakt, Letterboxd и другие сервисы за минуту.
   errors:
     failed:
       description: Must или TMDB не ответили. Загрузи профиль еще раз, уже найденное загрузится быстрее.
-      title: Не удалось загрузить библиотеку
+      title: Не удалось загрузить профиль
     notFound:
-      description: Проверь ссылку. Ее можно скопировать в своем профиле в Must.
+      description: Проверь ссылку или username. Ссылку можно скопировать в своем профиле в Must.
       title: Такого профиля нет
     private:
       description: Открой профиль в настройках Must и загрузи его еще раз.
       title: Профиль закрыт
   subtitle: со всеми датами
-  title: Забери свою историю из Must
+  title: Экспортируй свою историю из Must
 </i18n>

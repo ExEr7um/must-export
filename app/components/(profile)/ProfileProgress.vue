@@ -22,7 +22,7 @@ const count = computed(() => {
   <div class="space-y-6" data-testid="progress">
     <UUser
       :avatar="{ alt: profile.name, src: profile.avatarUrl }"
-      :description="t('loading', { count: n(count) }, count)"
+      :description="t('loading', { count: n(count) })"
       :name="profile.name"
       size="3xl"
       :ui="{ description: 'text-base', name: 'text-xl font-bold tracking-tight' }"
@@ -39,8 +39,8 @@ const count = computed(() => {
 <i18n lang="yaml">
 en:
   label: Loading
-  loading: Collecting {count} title with all dates | Collecting {count} titles with all dates
+  loading: "Collecting movies and series: {count}"
 ru:
   label: Загрузка
-  loading: Собираем {count} тайтл со всеми датами | Собираем {count} тайтла со всеми датами | Собираем {count} тайтлов со всеми датами
+  loading: "Собираем фильмы и сериалы: {count}"
 </i18n>

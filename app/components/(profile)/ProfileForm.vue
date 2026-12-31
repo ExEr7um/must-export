@@ -9,7 +9,7 @@ defineProps<{
 }>()
 
 const emit = defineEmits<{
-  /** Username from the pasted link */
+  /** Username from the field */
   submit: [username: string]
 }>()
 
@@ -62,11 +62,11 @@ function validate(): FormError[] {
 
 <i18n lang="yaml">
 en:
-  invalid: Paste a link like mustapp.com/{'@'}username
-  label: Link to your Must profile
-  load: Get it out
+  invalid: Paste mustapp.com/{'@'}username, {'@'}username or just username
+  label: Must link or username
+  load: Export
 ru:
-  invalid: Вставь ссылку вида mustapp.com/{'@'}username
-  label: Ссылка на профиль в Must
-  load: Забрать
+  invalid: Подойдет mustapp.com/{'@'}username, {'@'}username или просто username
+  label: Ссылка или username в Must
+  load: Экспортировать
 </i18n>

@@ -93,15 +93,15 @@ en:
   files:
     library: Download
     ratings: Download ratings
-    watched: Download watched
-    watchlist: Download the watchlist
+    watched: Download Watched
+    watchlist: Download Want
   open: Open the import page
-  shows: "Letterboxd does not accept shows, left out: {count}."
+  shows: "Letterboxd does not accept series, left out: {count}."
   steps:
-    csv: Every movie, show, season and episode is a separate row.
+    csv: Every movie, series, season and episode is a separate row.
     imdb: IMDb itself does not accept files. Upload them to a service that reads IMDb exports.
     json: Must has no such export, so keep the file as a backup.
-    letterboxd: Upload the file with watched movies on the import page, and the one with the watchlist on the page of your watchlist.
+    letterboxd: Upload the Watched file on the import page, and the Want file on the page of your watchlist.
     trakt: Upload the file in the data settings of Trakt. If your history there is not empty, some views may be added twice. Trakt does not import reviews.
   subtitles:
     csv: a table with everything
@@ -116,16 +116,16 @@ ru:
   files:
     library: Скачать
     ratings: Скачать оценки
-    watched: Скачать просмотренное
-    watchlist: Скачать планы
+    watched: Скачать «Просмотрены»
+    watchlist: Скачать «Посмотрю»
   open: Открыть страницу импорта
   shows: "Letterboxd не принимает сериалы, не попало в файлы: {count}."
   steps:
-    csv: Каждый фильм, сериал, сезон и серия — отдельная строка.
+    csv: Каждый фильм, сериал, сезон и эпизод — отдельная строка.
     imdb: Сам IMDb файлы не принимает. Загрузи их в сервис, который читает экспорт IMDb.
     json: В Must такого экспорта нет, так что сохрани файл как резервную копию.
-    letterboxd: Файл с просмотренным загрузи на странице импорта, а файл с планами — на странице своего списка Watchlist.
-    trakt: Загрузи файл в настройках данных Trakt. Если история там не пустая, часть просмотров может задвоиться. Рецензии Trakt не импортирует.
+    letterboxd: Файл «Просмотрены» загрузи на странице импорта, а файл «Посмотрю» — на странице своего списка Watchlist.
+    trakt: Загрузи файл в настройках данных Trakt. Если история там не пустая, часть просмотров может задвоиться. Отзывы Trakt не импортирует.
   subtitles:
     csv: таблица со всем
     imdb: в формате IMDb
