@@ -36,14 +36,15 @@ export default defineNuxtConfig({
   future: { compatibilityVersion: 5 },
   hub: { db: "sqlite" },
   i18n: {
-    // Pages are prerendered, so every language needs its own URL
+    // Pages are prerendered, so every language needs its own URL. Only `/` gets to the server, which
+    // redirects to the language of the browser
     defaultLocale: "en",
     experimental: { typedOptionsAndMessages: "default" },
     locales: [
       { code: "ru", language: "ru-RU", name: "Русский" },
       { code: "en", language: "en-US", name: "English" },
     ],
-    strategy: "prefix_except_default",
+    strategy: "prefix",
     trailingSlash: true,
   },
   icon: { clientBundle: { scan: true } },
@@ -61,7 +62,7 @@ export default defineNuxtConfig({
     ],
   },
   nitro: { cloudflare: { deployConfig: true, nodeCompat: true } },
-  routeRules: { "/": { prerender: true }, "/ru/": { prerender: true } },
+  routeRules: { "/en/": { prerender: true }, "/ru/": { prerender: true } },
   runtimeConfig: { tmdbToken: "" },
   ui: { colorMode: !process.env.STORYBOOK, experimental: { componentDetection: true } },
 })
