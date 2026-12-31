@@ -1,0 +1,63 @@
+{
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  },
+  "dialect": "sqlite",
+  "enums": {},
+  "id": "b6e62974-08eb-4c35-aa07-4a5b12dba7ce",
+  "internal": {
+    "indexes": {}
+  },
+  "prevId": "00000000-0000-0000-0000-000000000000",
+  "tables": {
+    "matches": {
+      "checkConstraints": {},
+      "columns": {
+        "id": {
+          "autoincrement": false,
+          "name": "id",
+          "notNull": true,
+          "primaryKey": true,
+          "type": "integer"
+        },
+        "imdb_id": {
+          "autoincrement": false,
+          "name": "imdb_id",
+          "notNull": false,
+          "primaryKey": false,
+          "type": "text"
+        },
+        "matched_at": {
+          "autoincrement": false,
+          "name": "matched_at",
+          "notNull": true,
+          "primaryKey": false,
+          "type": "integer"
+        },
+        "seasons": {
+          "autoincrement": false,
+          "name": "seasons",
+          "notNull": true,
+          "primaryKey": false,
+          "type": "text"
+        },
+        "tmdb_id": {
+          "autoincrement": false,
+          "name": "tmdb_id",
+          "notNull": true,
+          "primaryKey": false,
+          "type": "integer"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "foreignKeys": {},
+      "indexes": {},
+      "name": "matches",
+      "uniqueConstraints": {}
+    }
+  },
+  "version": "6",
+  "views": {}
+}

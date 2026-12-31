@@ -1,0 +1,91 @@
+import { db, schema } from "@nuxthub/db"
+import { and, gt, sql } from "drizzle-orm"
+import { compact, difference } from "es-toolkit"
+import { createError } from "nuxt/server"
+import { FetchError } from "ofetch"
+import { findTmdbMatch } from "~~/server/utils/tmdb"
+
+import type { MatchesResponse } from "#shared/schemas/match"
+import type { MustProduct } from "#shared/utils/must"
+
+import { mustFetch } from "#shared/utils/must"
+
+/** New seasons appear in TMDB, so old matches are searched again */
+const MATCH_LIFETIME = 7 * 24 * 60 * 60 * 1000 // 7 days
+
+/**
+ * How many titles are searched per request. A title needs up to 3 requests to TMDB, and a Cloudflare
+ * Worker on the free plan can send only 50.
+ */
+const MAX_SEARCHES = 15
+
+/**
+ * Finds titles from Must in TMDB. Returns everything found before for anyone and searches for a part
+ * of the rest.
+ *
+ * @param ids - IDs of titles in Must
+ * @returns Matches and IDs to ask for again
+ */
+export async function findMatches(ids: number[]): Promise<MatchesResponse> {
+  const isFresh = gt(schema.matches.matchedAt, new Date(Date.now() - MATCH_LIFETIME))
+  // D1 accepts only 100 parameters, so all IDs are one of them
+  const isRequested = sql`${schema.matches.id} in (select value from json_each(${JSON.stringify(ids)}))`
+
+  const stored = await db
+    .select({
+      id: schema.matches.id,
+      imdbId: schema.matches.imdbId,
+      seasons: schema.matches.seasons,
+      tmdbId: schema.matches.tmdbId,
+    })
+    .from(schema.matches)
+    .where(and(isRequested, isFresh))
+
+  const missingIds = difference(
+    [...new Set(ids)],
+    stored.map(({ id }) => id),
+  )
+
+  if (missingIds.length === 0) return { matches: stored, pendingIds: [] }
+
+  try {
+    const found = await searchMatches(missingIds.slice(0, MAX_SEARCHES))
+
+    return { matches: [...stored, ...found], pendingIds: missingIds.slice(MAX_SEARCHES) }
+  } catch (error) {
+    if (!(error instanceof FetchError)) throw error
+
+    throw createError({ cause: error, message: "Must or TMDB did not respond", status: 502 })
+  }
+}
+
+/**
+ * Searches for titles in TMDB and stores what was found.
+ *
+ * @param ids - IDs of titles in Must
+ * @returns Found titles
+ */
+async function searchMatches(ids: number[]) {
+  const products = await mustFetch<MustProduct[]>("/products", { body: { ids }, method: "POST" })
+  const results = await Promise.all(products.map((product) => findTmdbMatch(product)))
+  const matches = compact(results)
+
+  if (matches.length > 0) {
+    const matchedAt = new Date()
+
+    await db
+      .insert(schema.matches)
+      .values(matches.map((match) => ({ ...match, matchedAt })))
+      .onConflictDoUpdate({
+        set: {
+          imdbId: sql`excluded.imdb_id`,
+          matchedAt: sql`excluded.matched_at`,
+          seasons: sql`excluded.seasons`,
+          tmdbId: sql`excluded.tmdb_id`,
+        },
+        target: schema.matches.id,
+      })
+  }
+
+  return matches
+}
