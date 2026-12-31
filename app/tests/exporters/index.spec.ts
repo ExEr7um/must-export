@@ -203,6 +203,69 @@ describe("yamtrack", () => {
   })
 })
 
+describe("ryot", () => {
+  test("keeps the date of every movie and episode with ratings and reviews", () => {
+    const result = run("ryot")
+
+    expect(parse(result)).toStrictEqual([
+      {
+        entitySchemaSlug: "movie",
+        events: [
+          { eventSchemaSlug: "complete", occurredAt: MOVIE.watchedAt, properties: {} },
+          {
+            eventSchemaSlug: "review",
+            occurredAt: MOVIE.reviewedAt,
+            properties: { rating: 80, text: MOVIE.review },
+          },
+        ],
+        externalId: "101",
+        providerSlug: "movie.tmdb",
+        title: "First Movie",
+      },
+      {
+        entitySchemaSlug: "movie",
+        events: [{ eventSchemaSlug: "backlog", occurredAt: WANTED_MOVIE.addedAt, properties: {} }],
+        externalId: "102",
+        providerSlug: "movie.tmdb",
+        title: "Second Movie",
+      },
+      {
+        entitySchemaSlug: "show",
+        events: [
+          {
+            episode: { episodeNumber: 1, seasonNumber: 1, type: "show" },
+            eventSchemaSlug: "progress",
+            occurredAt: "2024-01-01T10:00:00.000Z",
+            properties: { progressPercent: 100 },
+          },
+          {
+            episode: { episodeNumber: 2, seasonNumber: 1, type: "show" },
+            eventSchemaSlug: "progress",
+            occurredAt: "2024-01-05T10:00:00.000Z",
+            properties: { progressPercent: 100 },
+          },
+          {
+            episode: { seasonNumber: 1, type: "show-season" },
+            eventSchemaSlug: "review",
+            occurredAt: "2024-01-05T10:00:00.000Z",
+            properties: { rating: 90 },
+          },
+        ],
+        externalId: "103",
+        providerSlug: "show.tmdb",
+        title: "First Show",
+      },
+    ])
+    expect(result.skipped).toStrictEqual([{ id: 4, reason: "unmatched", title: "Unknown Movie" }])
+  })
+
+  test("marks dates of bulk marks as unknown", () => {
+    const { content } = run("ryot", { isBulkOmitted: true }, BULK).files[0]!
+
+    expect(content.match(/"dateUnknown": true/g)).toHaveLength(10)
+  })
+})
+
 describe("copies", () => {
   test("keeps everything in JSON", () => {
     expect(parse(run("json"))).toMatchObject({ titles: LIBRARY, username: "user" })

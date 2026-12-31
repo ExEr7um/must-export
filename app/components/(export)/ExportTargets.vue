@@ -11,6 +11,7 @@ const cards: { color: string; icon: string; value: ExportTarget }[] = [
   { color: "text-[#00c030]", icon: "i-simple-icons-letterboxd", value: "letterboxd" },
   { color: "text-highlighted", icon: "i-simple-icons-simkl", value: "simkl" },
   { color: "text-[#6366f1]", icon: "i-lucide-server", value: "yamtrack" },
+  { color: "text-[#f59e0b]", icon: "i-lucide-hard-drive", value: "ryot" },
   { color: "text-[#e0ac00]", icon: "i-simple-icons-imdb", value: "imdb" },
   { color: "text-primary", icon: "i-lucide-braces", value: "json" },
   { color: "text-primary", icon: "i-lucide-table-2", value: "csv" },
@@ -24,15 +25,12 @@ const cards: { color: string; icon: string; value: ExportTarget }[] = [
     </legend>
 
     <div class="grid gap-3 sm:grid-cols-6">
-      <!-- Two main services, three more in a row, two copies -->
+      <!-- The first two services are the main ones, so their cards are bigger -->
       <label
         v-for="({ color, icon, value }, index) in cards"
         :key="value"
         class="group relative flex cursor-pointer gap-4 rounded-3xl bg-elevated p-5 ring-primary transition hover:bg-accented has-checked:ring-3 has-focus-visible:outline-2 has-focus-visible:outline-offset-4 has-focus-visible:outline-primary sm:flex-col sm:justify-between"
-        :class="[
-          index < 2 ? 'sm:min-h-52 sm:p-6' : 'sm:min-h-44',
-          index > 1 && index < 5 ? 'sm:col-span-2' : 'sm:col-span-3',
-        ]"
+        :class="index < 2 ? 'sm:col-span-3 sm:min-h-52 sm:p-6' : 'sm:col-span-2 sm:min-h-44'"
         :for="`target-${value}`"
       >
         <input
@@ -84,6 +82,9 @@ en:
   letterboxd:
     description: Movies with dates, ratings and reviews, and the Want list
     label: Letterboxd
+  ryot:
+    description: Everything, with dates and reviews, for your own server
+    label: Ryot
   simkl:
     description: Movies, series and ratings, dates of episodes with PRO
     label: Simkl
@@ -107,6 +108,9 @@ ru:
   letterboxd:
     description: Фильмы с датами, оценками и отзывами, список «Посмотрю»
     label: Letterboxd
+  ryot:
+    description: Всё с датами и отзывами, для своего сервера
+    label: Ryot
   simkl:
     description: Фильмы, сериалы и оценки, даты эпизодов — с PRO
     label: Simkl

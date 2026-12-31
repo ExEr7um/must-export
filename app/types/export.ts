@@ -36,7 +36,15 @@ export interface ExportResult {
 }
 
 /** Service or format to export to */
-export type ExportTarget = "csv" | "imdb" | "json" | "letterboxd" | "simkl" | "trakt" | "yamtrack"
+export type ExportTarget =
+  | "csv"
+  | "imdb"
+  | "json"
+  | "letterboxd"
+  | "ryot"
+  | "simkl"
+  | "trakt"
+  | "yamtrack"
 
 /** Title missing from the files */
 export interface SkippedTitle {

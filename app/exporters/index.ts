@@ -5,6 +5,7 @@ import { exportToJson, exportToTable } from "~/exporters/backup"
 import { createExportContext } from "~/exporters/context"
 import exportToImdb from "~/exporters/imdb"
 import exportToLetterboxd from "~/exporters/letterboxd"
+import exportToRyot from "~/exporters/ryot"
 import exportToSimkl from "~/exporters/simkl"
 import exportToTrakt from "~/exporters/trakt"
 import exportToYamtrack from "~/exporters/yamtrack"
@@ -14,6 +15,7 @@ const exporters: Record<ExportTarget, Exporter> = {
   imdb: exportToImdb,
   json: exportToJson,
   letterboxd: exportToLetterboxd,
+  ryot: exportToRyot,
   simkl: exportToSimkl,
   trakt: exportToTrakt,
   yamtrack: exportToYamtrack,

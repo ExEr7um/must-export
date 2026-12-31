@@ -105,6 +105,7 @@ en:
     imdb: IMDb itself does not accept files. Upload them to a service that reads IMDb exports.
     json: Must has no such export, so keep the file as a backup.
     letterboxd: Upload the Watched file on the import page, and the Want file on the page of your watchlist.
+    ryot: Upload the file in your Ryot 11 or newer, in Settings → Import data → Media history (JSON). Upload it only once, every import adds the history again.
     simkl: You need one of the files. Simkl accepts CSV from everyone, but it has one date for a whole series and marks every episode before the last one. ZIP keeps the date of every episode, but Simkl accepts it only from PRO and VIP. Neither has reviews and ratings of seasons.
     trakt: Upload the file in the data settings of Trakt. If your history there is not empty, some views may be added twice. Trakt does not import reviews.
     yamtrack: Upload the file in your Yamtrack, on the import page in the settings. It loads posters from TMDB, so a big history takes a few minutes.
@@ -113,6 +114,7 @@ en:
     imdb: in IMDb format
     json: a full copy
     letterboxd: for Letterboxd
+    ryot: for Ryot
     simkl: for Simkl
     trakt: for Trakt
     yamtrack: for Yamtrack
@@ -134,6 +136,7 @@ ru:
     imdb: Сам IMDb файлы не принимает. Загрузи их в сервис, который читает экспорт IMDb.
     json: В Must такого экспорта нет, так что сохрани файл как резервную копию.
     letterboxd: Файл «Просмотрены» загрузи на странице импорта, а файл «Посмотрю» — на странице своего списка Watchlist.
+    ryot: Загрузи файл в своем Ryot версии 11 или новее, в Settings → Import data → Media history (JSON). Загружай один раз, каждый импорт добавляет историю заново.
     simkl: Нужен один из файлов. CSV Simkl принимает у всех, но там одна дата на весь сериал, а все эпизоды до последнего отметятся просмотренными. ZIP хранит дату каждого эпизода, но его Simkl принимает только с подпиской PRO или VIP. Отзывов и оценок сезонов нет ни там, ни там.
     trakt: Загрузи файл в настройках данных Trakt. Если история там не пустая, часть просмотров может задвоиться. Отзывы Trakt не импортирует.
     yamtrack: Загрузи файл в своем Yamtrack, на странице импорта в настройках. Постеры он берет из TMDB, поэтому большая история импортируется несколько минут.
@@ -142,6 +145,7 @@ ru:
     imdb: в формате IMDb
     json: полная копия
     letterboxd: для Letterboxd
+    ryot: для Ryot
     simkl: для Simkl
     trakt: для Trakt
     yamtrack: для Yamtrack

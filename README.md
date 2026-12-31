@@ -8,6 +8,7 @@ Export your [Must](https://mustapp.com) history to other trackers without losing
 | Letterboxd  | Yes    | No, movies only                         | Movies                    | Yes     | Yes       |
 | Simkl       | Yes    | With PRO or VIP, otherwise the last one | Movies and shows          | No      | Yes       |
 | Yamtrack    | Yes    | Yes                                     | Movies, shows and seasons | Yes     | Yes       |
+| Ryot        | Yes    | Yes                                     | Movies, shows and seasons | Yes     | Yes       |
 | IMDb format | Rated  | No                                      | Movies and shows          | No      | Yes       |
 | JSON, CSV   | Yes    | Yes                                     | Everything                | Yes     | Yes       |
 
@@ -46,6 +47,8 @@ bun run build
 bun run deploy
 bunx wrangler secret put NUXT_TMDB_TOKEN --config .output/server/wrangler.json
 ```
+
+Restart the dev server after a build: NuxtHub keeps the connection to the database in `node_modules`, and the build replaces it with D1.
 
 ## Credits
 
