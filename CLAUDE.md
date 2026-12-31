@@ -15,6 +15,7 @@ The API is not documented. All of this was checked on live profiles:
 - `modified_at` of a watched movie or episode is its watch date. The date of a season is usually the date of its last marked episode.
 - On 2 April 2019 Must put that day on many old episodes, but not on their seasons, see `getEpisodeDate`.
 - `modified_at` of a show also changes without watching anything, so its watch date is the date of the last episode.
+- A show the user has stopped watching gets the status `removed` and disappears from the lists of the profile, but its marks stay. There is no list of such shows, so the marks of popular ones are checked, see `fetchDroppedShows`. `bun scripts/updatePopularShows.mjs` updates the popular ones.
 - One request accepts up to 100 IDs, of movies, shows, seasons and episodes alike.
 - Must returns no numbers of episodes, only IDs in order. Some anime count episodes through all seasons, see `fetchSeasons`.
 - Must takes posters from TMDB, so the file name of a poster identifies a title better than its name.

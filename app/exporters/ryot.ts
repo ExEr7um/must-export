@@ -33,6 +33,9 @@ function toEvents(title: LibraryTitle, resolveWatchedAt: ResolveWatchedAt) {
       })),
     ]),
     ...toReviews(title, title.reviewedAt ?? title.watchedAt),
+    ...(title.status === "dropped"
+      ? [{ eventSchemaSlug: "dropped", occurredAt: title.droppedAt ?? NO_DATE, properties: {} }]
+      : []),
   ]
 }
 

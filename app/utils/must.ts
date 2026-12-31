@@ -1,7 +1,7 @@
 import { chunk, keyBy } from "es-toolkit"
 
 import type { MustProduct } from "#shared/utils/must"
-import type { LibraryTitle, Profile, Season, Title } from "~/types/library"
+import type { Profile, Season, Title } from "~/types/library"
 
 import { MUST_MAX_IDS, mustFetch } from "#shared/utils/must"
 
@@ -31,10 +31,20 @@ interface MustUserProduct {
     modified_at: null | string
     rate: null | number
     review: null | { body: string; reviewed_at: null | string }
-    status: LibraryTitle["status"] | null
+    /** `removed`: the user has stopped watching the show */
+    status: "removed" | "want" | "watched" | "watching" | null
     user_season_info?: { episodes_watched: number }
+    user_show_info?: { episodes_watched: number }
   }
 }
+
+/** Which date `modified_at` is and how the status is called in the library */
+const STATUSES = {
+  removed: { date: "droppedAt", status: "dropped" },
+  want: { date: "addedAt", status: "want" },
+  watched: { date: "watchedAt", status: "watched" },
+  watching: { date: "watchedAt", status: "watching" },
+} as const
 
 /**
  * Loads a public profile.
@@ -44,6 +54,8 @@ interface MustUserProduct {
  */
 export async function fetchProfile(username: string): Promise<Profile> {
   const profile = await mustFetch<MustProfile>(`/users/uri/${encodeURIComponent(username)}`)
+  const lists = { shows: [], want: [], watched: [], ...profile.lists }
+  const droppedShows = profile.is_private ? [] : await fetchDroppedShows(profile.id)
 
   return {
     avatarUrl: profile.user_image
@@ -51,7 +63,7 @@ export async function fetchProfile(username: string): Promise<Profile> {
       : undefined,
     id: profile.id,
     isPrivate: profile.is_private,
-    lists: { shows: [], want: [], watched: [], ...profile.lists },
+    lists: { ...lists, shows: [...lists.shows, ...droppedShows] },
     name: profile.name,
     username: profile.uri,
   }
@@ -70,15 +82,17 @@ export async function fetchTitles(userId: number, ids: number[]): Promise<Title[
   return userProducts.flatMap(({ product, user_product_info: info }) => {
     if ((product.type !== "movie" && product.type !== "show") || !info.status) return []
 
+    const { date, status } = STATUSES[info.status]
+
     return {
+      [date]: toDateTime(info.modified_at),
       id: product.id,
-      [info.status === "want" ? "addedAt" : "watchedAt"]: toDateTime(info.modified_at),
       posterPath: product.poster_file_path ?? undefined,
       rating: info.rate ?? undefined,
       releaseDate: product.release_date ?? undefined,
       review: info.review?.body,
       reviewedAt: toDateTime(info.review?.reviewed_at),
-      status: info.status,
+      status,
       title: product.title,
       type: product.type,
     }
@@ -143,6 +157,23 @@ export async function fetchWatchedSeasons(
       watchedAt: toDateTime(info.modified_at),
     })),
   ])
+}
+
+/**
+ * Finds shows the user has stopped watching. Must removes them from the lists of the profile but
+ * keeps the marks, so the marks of popular shows are checked. Rare shows are not found this way.
+ *
+ * @param userId - ID of the user
+ * @returns IDs of shows with watched episodes
+ */
+async function fetchDroppedShows(userId: number) {
+  const { default: popularShows } = await import("~/constants/popularShows.json")
+  const marks = await fetchUserProducts(userId, popularShows)
+
+  return marks
+    .filter(({ user_product_info: info }) => info.status === "removed")
+    .filter(({ user_product_info: info }) => info.user_show_info?.episodes_watched)
+    .map(({ product }) => product.id)
 }
 
 /**

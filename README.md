@@ -20,6 +20,8 @@ Export your [Must](https://mustapp.com) history to other trackers without losing
 
 Must has no "unknown date", so people who moved an old list there have dozens of titles marked in one day. Such days are found, and you can export them without a date.
 
+Shows you have stopped watching are exported too. Must hides them from the profile, so they are looked for among 2,500 popular shows, and a rare one may be missing.
+
 ## How it works
 
 The browser loads the profile straight from Must and creates the files itself. The server is needed only to find titles in TMDB: it hides the token and keeps a cache, so popular titles are searched for once for everyone.

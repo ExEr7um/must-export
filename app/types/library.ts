@@ -18,7 +18,7 @@ export interface Profile {
   avatarUrl?: string
   id: number
   isPrivate: boolean
-  /** IDs of titles. Empty when the profile is private */
+  /** IDs of titles. Empty when the profile is private. Shows include dropped ones */
   lists: { shows: number[]; want: number[]; watched: number[] }
   name: string
   username: string
@@ -41,6 +41,8 @@ export interface Season {
 export interface Title {
   /** When the title was added to the watchlist. Only for `want` */
   addedAt?: string
+  /** When the user decided to stop watching. Only for `dropped` */
+  droppedAt?: string
   id: number
   /** Path of the poster in TMDB */
   posterPath?: string
@@ -50,7 +52,8 @@ export interface Title {
   releaseDate?: string
   review?: string
   reviewedAt?: string
-  status: "want" | "watched" | "watching"
+  /** `dropped` only for shows */
+  status: "dropped" | "want" | "watched" | "watching"
   title: string
   type: "movie" | "show"
   /** For shows, the date of the last watched episode */

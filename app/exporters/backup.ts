@@ -15,6 +15,7 @@ const COLUMNS = [
   "episode_title",
   "watched_at",
   "added_at",
+  "dropped_at",
   "rating",
   "review",
   "reviewed_at",
@@ -65,6 +66,7 @@ export const exportToTable: Exporter = (context) => {
       {
         ...common,
         added_at: title.addedAt,
+        dropped_at: title.droppedAt,
         must_id: title.id,
         rating: title.rating,
         review: title.review,

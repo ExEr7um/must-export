@@ -1,9 +1,10 @@
 // @vitest-environment node
-import { fetchWatchedSeasons } from "~/utils/must"
+import { fetchProfile, fetchTitles, fetchWatchedSeasons } from "~/utils/must"
 
 const { mustFetch } = vi.hoisted(() => ({ mustFetch: vi.fn<(url: string) => unknown>() }))
 
 vi.mock("#shared/utils/must", () => ({ MUST_MAX_IDS: 100, mustFetch }))
+vi.mock("~/constants/popularShows.json", () => ({ default: [1, 2, 3] }))
 
 const mark = (id: number, extra: object = {}) => ({
   product: { id, title: `Title ${id}` },
@@ -42,6 +43,40 @@ function mockShow(secondSeasonStart: number, episodeMark = mark(202)) {
     ]
   })
 }
+
+describe("fetchProfile", () => {
+  const profile = { id: 5, is_private: false, lists: { shows: [4] }, name: "Jane", uri: "user" }
+
+  test("adds shows the user has stopped watching", async () => {
+    mustFetch.mockImplementation((url) =>
+      url === "/users/uri/user"
+        ? profile
+        : [
+            mark(1, { status: "removed", user_show_info: { episodes_watched: 8 } }),
+            mark(2, { status: "removed", user_show_info: { episodes_watched: 0 } }),
+            mark(3, { status: undefined }),
+          ],
+    )
+
+    await expect(fetchProfile("user")).resolves.toMatchObject({
+      lists: { shows: [4, 1], want: [], watched: [] },
+    })
+  })
+})
+
+describe("fetchTitles", () => {
+  test("keeps the date when the user stopped watching apart from watch dates", async () => {
+    const { product, user_product_info: info } = mark(1, { status: "removed" })
+    mustFetch.mockResolvedValue([
+      { product: { ...product, type: "show" }, user_product_info: info },
+    ])
+
+    const [title] = await fetchTitles(5, [1])
+
+    expect(title).toMatchObject({ droppedAt: "2024-01-01T10:00:00.123Z", status: "dropped" })
+    expect(title).not.toHaveProperty("watchedAt")
+  })
+})
 
 describe("fetchWatchedSeasons", () => {
   test("returns only watched seasons and episodes with dates", async () => {

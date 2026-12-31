@@ -20,6 +20,7 @@ const COLUMNS = [
 
 /** Names of lists in the CSV and in the backup */
 const STATUSES: Record<LibraryTitle["status"], { backup: string; csv: string }> = {
+  dropped: { backup: "dropped", csv: "dropped" },
   want: { backup: "plantowatch", csv: "plan to watch" },
   watched: { backup: "completed", csv: "completed" },
   watching: { backup: "watching", csv: "watching" },

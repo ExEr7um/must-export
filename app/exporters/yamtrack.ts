@@ -24,6 +24,7 @@ const COLUMNS = [
 ] as const
 
 const STATUSES: Record<LibraryTitle["status"], string> = {
+  dropped: "Dropped",
   want: "Planning",
   watched: "Completed",
   watching: "In progress",
