@@ -8,9 +8,9 @@ const otherLocales = computed(() => locales.value.filter(({ code }) => code !== 
 <template>
   <header class="flex h-20 items-center justify-between">
     <div
-      class="flex items-center gap-3 rounded-full bg-default/70 py-1.5 pr-5 pl-1.5 backdrop-blur-xl"
+      class="flex items-center gap-2.5 rounded-full bg-default/70 py-1.5 pr-5 pl-1.5 backdrop-blur-xl"
     >
-      <TheLogo class="size-9" />
+      <TheLogo class="size-8" />
       <span class="text-lg font-bold tracking-tight text-highlighted">Must Export</span>
     </div>
 
