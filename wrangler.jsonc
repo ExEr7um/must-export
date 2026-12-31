@@ -1,6 +1,11 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "assets": { "binding": "ASSETS", "directory": "./.output/public/" },
+  "assets": {
+    "binding": "ASSETS",
+    "directory": "./.output/public/",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/", "/api/*"],
+  },
   "compatibility_date": "2026-12-01",
   "d1_databases": [
     {

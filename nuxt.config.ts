@@ -69,7 +69,12 @@ export default defineNuxtConfig({
       },
     ],
   },
-  nitro: { cloudflare: { deployConfig: true, nodeCompat: true } },
+  nitro: {
+    cloudflare: { deployConfig: true, nodeCompat: true },
+    // Cloudflare answers unknown addresses with this page without calling the Worker, so bots do not
+    // spend the limits. The page is empty, `error.vue` is rendered in the browser
+    prerender: { routes: ["/404.html"] },
+  },
   routeRules: {
     "/en/": { prerender: true },
     "/en/must-down/": { prerender: true },
