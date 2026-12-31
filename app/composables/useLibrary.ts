@@ -20,6 +20,8 @@ export default function () {
   const profile = useState<Profile | undefined>("profile")
   /** `undefined` until everything is loaded */
   const titles = useState<LibraryTitle[] | undefined>("titles")
+  /** Whether titles were searched for in TMDB. If not, only copies can be created */
+  const isMatched = useState("isMatched", () => true)
   const error = useState<LibraryError | undefined>("error")
   /** Paths of posters for the wall. Appear while the library is still loading */
   const posters = useState<string[]>("posters", () => [])
@@ -53,7 +55,7 @@ export default function () {
         return
       }
 
-      titles.value = await loadLibrary(
+      const library = await loadLibrary(
         profile.value,
         (share) => {
           progress.value = share
@@ -63,6 +65,8 @@ export default function () {
           posters.value = [...posters.value, ...paths].slice(0, MAX_POSTERS)
         },
       )
+      isMatched.value = library.isMatched
+      titles.value = library.titles
     } catch (loadError) {
       error.value =
         loadError instanceof FetchError && loadError.status === 404 ? "notFound" : "failed"
@@ -71,5 +75,5 @@ export default function () {
     }
   }
 
-  return { error, isLoading, load, posters, profile, progress, reset, titles }
+  return { error, isLoading, isMatched, load, posters, profile, progress, reset, titles }
 }

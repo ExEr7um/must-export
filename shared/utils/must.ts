@@ -17,4 +17,5 @@ export const mustFetch = ofetch.create({
   baseURL: "https://mustapp.com/api",
   retry: 2,
   retryDelay: 1000,
+  timeout: 30 * 1000, // 30 seconds
 })

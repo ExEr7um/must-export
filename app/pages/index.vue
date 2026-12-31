@@ -7,7 +7,8 @@ import { findBulkDays } from "~/utils/bulkDays"
 const { t } = useI18n()
 const localePath = useLocalePath()
 const { name, url } = useSiteConfig()
-const { error, isLoading, load, posters, profile, progress, reset, titles } = useLibrary()
+const { error, isLoading, isMatched, load, posters, profile, progress, reset, titles } =
+  useLibrary()
 
 /** Dates in files without time are days in the time zone of the user */
 const { timeZone } = new Intl.DateTimeFormat().resolvedOptions()
@@ -75,7 +76,35 @@ const result = computed(() => {
           />
         </div>
 
-        <ExportFiles class="lg:sticky lg:top-6 lg:mt-13" :posters :result :target />
+        <ExportFiles
+          v-if="isMatched || isCopy"
+          class="lg:sticky lg:top-6 lg:mt-13"
+          :posters
+          :result
+          :target
+        />
+
+        <!-- Other services need IDs from TMDB -->
+        <UAlert
+          v-else
+          :actions="[
+            {
+              color: 'warning',
+              label: t('unmatched.reload'),
+              onClick: () => load(profile!.username),
+              variant: 'soft',
+            },
+          ]"
+          class="lg:mt-13"
+          color="warning"
+          data-testid="unmatched-library"
+          :description="t('unmatched.description')"
+          icon="i-lucide-circle-alert"
+          role="alert"
+          :title="t('unmatched.title')"
+          :ui="{ root: 'rounded-3xl p-5' }"
+          variant="soft"
+        />
       </div>
     </main>
 
@@ -152,6 +181,10 @@ en:
     title: Export from Must to Trakt, Letterboxd and more
   subtitle: with every date
   title: Export your Must history
+  unmatched:
+    description: Files for services need IDs from TMDB, and the search there did not finish. You can already save the history as JSON or CSV.
+    reload: Load again
+    title: TMDB did not respond
 ru:
   bulk:
     description: Есть {count} день, когда было отмечено 10 и больше фильмов и сезонов. Похоже на перенос старого списка, а не на настоящие даты просмотра. | Есть {count} дня, когда было отмечено 10 и больше фильмов и сезонов. Похоже на перенос старого списка, а не на настоящие даты просмотра. | Есть {count} дней, когда было отмечено 10 и больше фильмов и сезонов. Похоже на перенос старого списка, а не на настоящие даты просмотра.
@@ -173,4 +206,8 @@ ru:
     title: Экспорт из Must в Trakt, Letterboxd и другие сервисы
   subtitle: со всеми датами
   title: Экспортируй свою историю из Must
+  unmatched:
+    description: Для файлов сервисов нужны ID из TMDB, а поиск там не завершился. Сохранить историю в JSON или CSV можно уже сейчас.
+    reload: Загрузить еще раз
+    title: TMDB не ответил
 </i18n>

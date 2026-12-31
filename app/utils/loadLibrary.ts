@@ -1,4 +1,4 @@
-import { chunk, limitAsync, maxBy } from "es-toolkit"
+import { attemptAsync, chunk, limitAsync, maxBy } from "es-toolkit"
 
 import type { LibraryTitle, Profile, Title } from "~/types/library"
 
@@ -18,13 +18,14 @@ const CONCURRENCY = 4
  * @param profile - Profile in Must
  * @param onProgress - Called with the finished share, from 0 to 1
  * @param onTitles - Called when a part of titles is loaded, long before everything else
- * @returns All titles of the profile
+ * @returns All titles of the profile, and whether they were searched for in TMDB. Without IDs from
+ * TMDB a copy of the history can still be saved
  */
 export default async function (
   profile: Profile,
   onProgress: (progress: number) => void,
   onTitles: (titles: Title[]) => void,
-): Promise<LibraryTitle[]> {
+): Promise<{ isMatched: boolean; titles: LibraryTitle[] }> {
   const { id: userId, lists } = profile
   const ids = [...new Set([...lists.shows, ...lists.watched, ...lists.want])]
   const total = ids.length * 2 + lists.shows.length
@@ -66,7 +67,7 @@ export default async function (
     return parts.flat()
   }
 
-  const [titles, seasons, matches] = await Promise.all([
+  const [titles, seasons, [matchesError, matches]] = await Promise.all([
     loadParts(ids, MUST_MAX_IDS, async (id, part) => {
       const loaded = await fetchTitles(id, part)
       onTitles(loaded)
@@ -74,31 +75,34 @@ export default async function (
       return loaded
     }),
     loadParts(lists.shows, SHOWS_PER_PART, fetchWatchedSeasons),
-    fetchMatches(ids, addProgress),
+    attemptAsync(() => fetchMatches(ids, addProgress)),
   ])
 
   const seasonsById = new Map(seasons)
-  const matchesById = new Map(matches.map((match) => [match.id, match]))
+  const matchesById = new Map(matches?.map((match) => [match.id, match]))
 
-  return titles.map((title) => {
-    const match = matchesById.get(title.id)
-    const seasonIds = new Map(match?.seasons.map(({ number, tmdbId }) => [number, tmdbId]))
-    const watchedSeasons = seasonsById.get(title.id) ?? []
-    const lastEpisode = maxBy(
-      watchedSeasons.flatMap(({ episodes }) => episodes),
-      ({ watchedAt }) => (watchedAt ? Date.parse(watchedAt) : 0),
-    )
+  return {
+    isMatched: !matchesError,
+    titles: titles.map((title) => {
+      const match = matchesById.get(title.id)
+      const seasonIds = new Map(match?.seasons.map(({ number, tmdbId }) => [number, tmdbId]))
+      const watchedSeasons = seasonsById.get(title.id) ?? []
+      const lastEpisode = maxBy(
+        watchedSeasons.flatMap(({ episodes }) => episodes),
+        ({ watchedAt }) => (watchedAt ? Date.parse(watchedAt) : 0),
+      )
 
-    return {
-      ...title,
-      imdbId: match?.imdbId ?? undefined,
-      seasons: watchedSeasons.map((season) => ({
-        ...season,
-        tmdbId: seasonIds.get(season.number),
-      })),
-      tmdbId: match?.tmdbId,
-      // The date of a show in Must also changes without watching anything
-      watchedAt: lastEpisode?.watchedAt ?? title.watchedAt,
-    }
-  })
+      return {
+        ...title,
+        imdbId: match?.imdbId ?? undefined,
+        seasons: watchedSeasons.map((season) => ({
+          ...season,
+          tmdbId: seasonIds.get(season.number),
+        })),
+        tmdbId: match?.tmdbId,
+        // The date of a show in Must also changes without watching anything
+        watchedAt: lastEpisode?.watchedAt ?? title.watchedAt,
+      }
+    }),
+  }
 }

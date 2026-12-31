@@ -1,3 +1,5 @@
+import { FetchError } from "ofetch"
+
 import type { ExportTarget } from "~/types/export"
 
 import { MOVIE, PROFILE, SHOW } from "#tests/constants"
@@ -38,7 +40,7 @@ describe("main page", () => {
     clearNuxtState()
     vi.resetAllMocks()
     fetchProfile.mockResolvedValue(PROFILE)
-    loadLibrary.mockResolvedValue([MOVIE, SHOW])
+    loadLibrary.mockResolvedValue({ isMatched: true, titles: [MOVIE, SHOW] })
     wrapper = await mountSuspended(Index)
   })
 
@@ -75,7 +77,10 @@ describe("main page", () => {
     await submit("user")
     expect(wrapper.find("[data-testid=bulk]").exists()).toBeFalsy()
 
-    loadLibrary.mockResolvedValue(Array.from({ length: 10 }, (_, id) => ({ ...MOVIE, id })))
+    loadLibrary.mockResolvedValue({
+      isMatched: true,
+      titles: Array.from({ length: 10 }, (_, id) => ({ ...MOVIE, id })),
+    })
     await wrapper.find("[data-testid=reset]").trigger("click")
     await submit("user")
 
@@ -84,6 +89,25 @@ describe("main page", () => {
     await selectTarget("json")
 
     expect(wrapper.find("[data-testid=bulk]").exists()).toBeFalsy()
+  })
+
+  test("offers only copies when the search in TMDB does not work", async () => {
+    loadLibrary.mockResolvedValue({ isMatched: false, titles: [MOVIE] })
+    await submit("user")
+
+    expect(wrapper.find("[data-testid=download]").exists()).toBeFalsy()
+    expect(wrapper.find("[data-testid=unmatched-library]").text()).toContain("did not respond")
+
+    await selectTarget("json")
+
+    expect(wrapper.find("[data-testid=download]").exists()).toBeTruthy()
+  })
+
+  test("explains that there is no such profile", async () => {
+    fetchProfile.mockRejectedValue(Object.assign(new FetchError("Error"), { status: 404 }))
+    await submit("user")
+
+    expect(wrapper.find("[data-testid=error]").text()).toContain("There is no such profile")
   })
 
   test("explains that the profile is private", async () => {

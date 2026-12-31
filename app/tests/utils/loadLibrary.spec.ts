@@ -9,6 +9,8 @@ const { fetchTitles, fetchWatchedSeasons } = vi.hoisted(() => ({
 vi.mock("~/utils/must", () => ({ fetchTitles, fetchWatchedSeasons }))
 
 describe("loadLibrary", () => {
+  beforeEach(() => vi.resetAllMocks())
+
   test("asks for pending titles again and joins everything", async () => {
     const { seasons: showSeasons, ...show } = SHOW
     const seasons = showSeasons.map(({ tmdbId, ...season }) => season)
@@ -31,8 +33,27 @@ describe("loadLibrary", () => {
 
     const onTitles = vi.fn<(titles: object[]) => void>()
 
-    await expect(loadLibrary(PROFILE, onProgress, onTitles)).resolves.toStrictEqual([MOVIE, SHOW])
+    await expect(loadLibrary(PROFILE, onProgress, onTitles)).resolves.toStrictEqual({
+      isMatched: true,
+      titles: [MOVIE, SHOW],
+    })
     expect(onProgress).toHaveBeenLastCalledWith(1)
     expect(onTitles).toHaveBeenCalledOnce()
+  })
+
+  test("returns titles without IDs when the search does not work", async () => {
+    fetchTitles.mockResolvedValue([MOVIE])
+    fetchWatchedSeasons.mockResolvedValue([])
+    registerEndpoint("/api/matches", {
+      handler: () => {
+        throw new Error("TMDB")
+      },
+      method: "POST",
+    })
+
+    await expect(loadLibrary(PROFILE, vi.fn(), vi.fn())).resolves.toMatchObject({
+      isMatched: false,
+      titles: [{ title: MOVIE.title, tmdbId: undefined, watchedAt: MOVIE.watchedAt }],
+    })
   })
 })
