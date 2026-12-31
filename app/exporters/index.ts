@@ -5,14 +5,18 @@ import { exportToJson, exportToTable } from "~/exporters/backup"
 import { createExportContext } from "~/exporters/context"
 import exportToImdb from "~/exporters/imdb"
 import exportToLetterboxd from "~/exporters/letterboxd"
+import exportToSimkl from "~/exporters/simkl"
 import exportToTrakt from "~/exporters/trakt"
+import exportToYamtrack from "~/exporters/yamtrack"
 
 const exporters: Record<ExportTarget, Exporter> = {
   csv: exportToTable,
   imdb: exportToImdb,
   json: exportToJson,
   letterboxd: exportToLetterboxd,
+  simkl: exportToSimkl,
   trakt: exportToTrakt,
+  yamtrack: exportToYamtrack,
 }
 
 /**

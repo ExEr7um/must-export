@@ -2,10 +2,12 @@ import type { LibraryTitle } from "~/types/library"
 
 /** File to download */
 export interface ExportFile {
+  /** Name inside a ZIP archive, for services that accept only archives */
+  archivedAs?: string
   content: string
   contentType: string
-  /** What is inside. Copies and Trakt have everything in one file */
-  kind: "library" | "ratings" | "watched" | "watchlist"
+  /** What is inside. `backup` and `table` hold the same library in two formats, for Simkl */
+  kind: "backup" | "library" | "ratings" | "table" | "watched" | "watchlist"
   name: string
 }
 
@@ -34,7 +36,7 @@ export interface ExportResult {
 }
 
 /** Service or format to export to */
-export type ExportTarget = "csv" | "imdb" | "json" | "letterboxd" | "trakt"
+export type ExportTarget = "csv" | "imdb" | "json" | "letterboxd" | "simkl" | "trakt" | "yamtrack"
 
 /** Title missing from the files */
 export interface SkippedTitle {

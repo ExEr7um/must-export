@@ -139,6 +139,7 @@ export async function fetchWatchedSeasons(
       number,
       rating: info.rate ?? undefined,
       review: info.review?.body,
+      status: info.status === "watched" ? "watched" : "watching",
       watchedAt: toDateTime(info.modified_at),
     })),
   ])

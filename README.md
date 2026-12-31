@@ -2,12 +2,14 @@
 
 Export your [Must](https://mustapp.com) history to other trackers without losing dates. Paste a link to a public profile or its username, choose a service and download the files.
 
-| Target      | Movies | Episodes with dates | Ratings                   | Reviews | Watchlist |
-| ----------- | ------ | ------------------- | ------------------------- | ------- | --------- |
-| Trakt       | Yes    | Yes                 | Movies, shows and seasons | No      | Yes       |
-| Letterboxd  | Yes    | No, movies only     | Movies                    | Yes     | Yes       |
-| IMDb format | Rated  | No                  | Movies and shows          | No      | Yes       |
-| JSON, CSV   | Yes    | Yes                 | Everything                | Yes     | Yes       |
+| Target      | Movies | Episodes with dates                     | Ratings                   | Reviews | Watchlist |
+| ----------- | ------ | --------------------------------------- | ------------------------- | ------- | --------- |
+| Trakt       | Yes    | Yes                                     | Movies, shows and seasons | No      | Yes       |
+| Letterboxd  | Yes    | No, movies only                         | Movies                    | Yes     | Yes       |
+| Simkl       | Yes    | With PRO or VIP, otherwise the last one | Movies and shows          | No      | Yes       |
+| Yamtrack    | Yes    | Yes                                     | Movies, shows and seasons | Yes     | Yes       |
+| IMDb format | Rated  | No                                      | Movies and shows          | No      | Yes       |
+| JSON, CSV   | Yes    | Yes                                     | Everything                | Yes     | Yes       |
 
 Must has no "unknown date", so people who moved an old list there have dozens of titles marked in one day. Such days are found, and you can export them without a date.
 

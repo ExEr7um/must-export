@@ -134,6 +134,75 @@ describe("imdb", () => {
   })
 })
 
+describe("simkl", () => {
+  test("creates a CSV with the last episode of every show", () => {
+    const { files, skipped } = run("simkl")
+
+    expect(files[0]!.content).toBe(
+      `Type,Title,Year,TMDB,IMDB_ID,Watchlist,LastEpWatched,WatchedDate,Rating
+movie,First Movie,2001,101,tt0000001,completed,,2024-03-01,8
+movie,Second Movie,2002,102,tt0000002,plan to watch,,,
+tv,First Show,2003,103,tt0000003,watching,s1e2,2024-01-05,
+movie,Unknown Movie,,,,completed,,2024-05-01,
+`,
+    )
+    expect(skipped).toStrictEqual([])
+  })
+
+  test("creates a backup with the date of every episode", () => {
+    const { archivedAs, content } = run("simkl").files[1]!
+
+    expect(archivedAs).toBe("SimklBackup.json")
+    expect(JSON.parse(content)).toMatchObject({
+      movies: [
+        { last_watched_at: MOVIE.watchedAt, status: "completed", user_rating: 8 },
+        { added_to_watchlist_at: WANTED_MOVIE.addedAt, status: "plantowatch" },
+        { movie: { title: "Unknown Movie" } },
+      ],
+      shows: [
+        {
+          seasons: [
+            {
+              episodes: [
+                { number: 1, watched_at: "2024-01-01T10:00:00.000Z" },
+                { number: 2, watched_at: "2024-01-05T10:00:00.000Z" },
+              ],
+              number: 1,
+            },
+          ],
+          show: { ids: { imdb: "tt0000003", tmdb: "103" }, title: "First Show", year: 2003 },
+          status: "watching",
+        },
+      ],
+    })
+  })
+
+  test("writes unknown dates the way Simkl does", () => {
+    const { files } = run("simkl", { isBulkOmitted: true }, BULK)
+
+    expect(files[0]!.content).toContain("completed,,,8")
+    expect(files[1]!.content).toContain('"last_watched_at":"1970-01-01T00:00:01Z"')
+  })
+})
+
+describe("yamtrack", () => {
+  test("has a row for every title, season and episode", () => {
+    const { files, skipped } = run("yamtrack")
+
+    expect(files[0]!.content).toBe(
+      `media_id,source,media_type,title,image,season_number,episode_number,score,progress,status,start_date,end_date,notes,progressed_at
+101,tmdb,movie,First Movie,,,,8,,Completed,,2024-03-01T21:30:00.000Z,"Good, ""very"" good",2024-03-01T21:30:00.000Z
+102,tmdb,movie,Second Movie,,,,,,Planning,,,,2024-04-01T10:00:00.000Z
+103,tmdb,tv,First Show,,,,,,In progress,,,,2024-01-05T10:00:00.000Z
+103,tmdb,season,First Show,,1,,9,,Completed,,,,2024-01-05T10:00:00.000Z
+103,tmdb,episode,First Show,,1,1,,,,,2024-01-01T10:00:00.000Z,,
+103,tmdb,episode,First Show,,1,2,,,,,2024-01-05T10:00:00.000Z,,
+`,
+    )
+    expect(skipped).toStrictEqual([{ id: 4, reason: "unmatched", title: "Unknown Movie" }])
+  })
+})
+
 describe("copies", () => {
   test("keeps everything in JSON", () => {
     expect(parse(run("json"))).toMatchObject({ titles: LIBRARY, username: "user" })

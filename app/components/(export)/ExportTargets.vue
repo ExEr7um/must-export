@@ -9,6 +9,8 @@ const { t } = useI18n()
 const cards: { color: string; icon: string; value: ExportTarget }[] = [
   { color: "text-[#ed1c24]", icon: "i-simple-icons-trakt", value: "trakt" },
   { color: "text-[#00c030]", icon: "i-simple-icons-letterboxd", value: "letterboxd" },
+  { color: "text-highlighted", icon: "i-simple-icons-simkl", value: "simkl" },
+  { color: "text-[#6366f1]", icon: "i-lucide-server", value: "yamtrack" },
   { color: "text-[#e0ac00]", icon: "i-simple-icons-imdb", value: "imdb" },
   { color: "text-primary", icon: "i-lucide-braces", value: "json" },
   { color: "text-primary", icon: "i-lucide-table-2", value: "csv" },
@@ -22,12 +24,15 @@ const cards: { color: string; icon: string; value: ExportTarget }[] = [
     </legend>
 
     <div class="grid gap-3 sm:grid-cols-6">
-      <!-- The first two services are the main ones, so their cards are bigger -->
+      <!-- Two main services, three more in a row, two copies -->
       <label
         v-for="({ color, icon, value }, index) in cards"
         :key="value"
         class="group relative flex cursor-pointer gap-4 rounded-3xl bg-elevated p-5 ring-primary transition hover:bg-accented has-checked:ring-3 has-focus-visible:outline-2 has-focus-visible:outline-offset-4 has-focus-visible:outline-primary sm:flex-col sm:justify-between"
-        :class="index < 2 ? 'sm:col-span-3 sm:min-h-52 sm:p-6' : 'sm:col-span-2 sm:min-h-44'"
+        :class="[
+          index < 2 ? 'sm:min-h-52 sm:p-6' : 'sm:min-h-44',
+          index > 1 && index < 5 ? 'sm:col-span-2' : 'sm:col-span-3',
+        ]"
         :for="`target-${value}`"
       >
         <input
@@ -70,7 +75,7 @@ en:
     description: The same copy as a table
     label: CSV
   imdb:
-    description: Ratings and the Want list for services that read IMDb files
+    description: Ratings and the Want list in the format of IMDb
     label: IMDb
   json:
     description: A full copy of everything Must stores
@@ -79,15 +84,21 @@ en:
   letterboxd:
     description: Movies with dates, ratings and reviews, and the Want list
     label: Letterboxd
+  simkl:
+    description: Movies, series and ratings, dates of episodes with PRO
+    label: Simkl
   trakt:
     description: Movies, every episode with its own date, ratings and the Want list
     label: Trakt
+  yamtrack:
+    description: Everything, with dates and reviews, for your own server
+    label: Yamtrack
 ru:
   csv:
     description: Та же копия в виде таблицы
     label: CSV
   imdb:
-    description: Оценки и список «Посмотрю» для сервисов, которые читают файлы IMDb
+    description: Оценки и список «Посмотрю» в формате IMDb
     label: IMDb
   json:
     description: Полная копия всего, что хранит Must
@@ -96,7 +107,13 @@ ru:
   letterboxd:
     description: Фильмы с датами, оценками и отзывами, список «Посмотрю»
     label: Letterboxd
+  simkl:
+    description: Фильмы, сериалы и оценки, даты эпизодов — с PRO
+    label: Simkl
   trakt:
     description: Фильмы, каждый эпизод со своей датой, оценки и список «Посмотрю»
     label: Trakt
+  yamtrack:
+    description: Всё с датами и отзывами, для своего сервера
+    label: Yamtrack
 </i18n>

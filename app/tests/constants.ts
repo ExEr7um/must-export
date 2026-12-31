@@ -43,6 +43,7 @@ export const SHOW: LibraryTitle = {
       id: 31,
       number: 1,
       rating: 9,
+      status: "watched",
       tmdbId: 1031,
       watchedAt: "2024-01-05T10:00:00.000Z",
     },

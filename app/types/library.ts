@@ -32,6 +32,8 @@ export interface Season {
   number: number
   rating?: number
   review?: string
+  /** `watched` if all episodes are watched */
+  status: "watched" | "watching"
   watchedAt?: string
 }
 
