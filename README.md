@@ -1,0 +1,54 @@
+# Must Export
+
+Export your [Must](https://mustapp.com) history to other trackers without losing dates. Paste a link to a public profile, choose a service and download the files.
+
+| Target      | Movies | Episodes with dates | Ratings                   | Reviews | Watchlist |
+| ----------- | ------ | ------------------- | ------------------------- | ------- | --------- |
+| Trakt       | Yes    | Yes                 | Movies, shows and seasons | No      | Yes       |
+| Letterboxd  | Yes    | No, movies only     | Movies                    | Yes     | Yes       |
+| IMDb format | Rated  | No                  | Movies and shows          | No      | Yes       |
+| JSON, CSV   | Yes    | Yes                 | Everything                | Yes     | Yes       |
+
+Must has no "unknown date", so people who moved an old list there have dozens of titles marked in one day. Such days are found, and you can export them without a date.
+
+## How it works
+
+The browser loads the profile straight from Must and creates the files itself. The server is needed only to find titles in TMDB: it hides the token and keeps a cache, so popular titles are searched for once for everyone.
+
+This method is open to everyone. The documentation is at `/api/docs`, the OpenAPI document is at `/api/v1/openapi`.
+
+## Development
+
+You need [Bun](https://bun.sh) (the version is in `packageManager` of `package.json`) and a free [TMDB token](https://www.themoviedb.org/settings/api).
+
+```bash
+cp .env.example .env # put the token into NUXT_TMDB_TOKEN
+bun install
+bun run dev
+```
+
+| Command               | What it does                                     |
+| --------------------- | ------------------------------------------------ |
+| `bun run test`        | Tests                                            |
+| `bun run storybook`   | Components                                       |
+| `bun run check`       | Formatting                                       |
+| `bun run eslint`      | Linting                                          |
+| `bun run typecheck`   | Types                                            |
+| `bun run db:generate` | A migration after a change in `server/db/schema` |
+
+## Deployment
+
+The app runs on Cloudflare Workers with a D1 database. The free plan is enough.
+
+```bash
+bunx wrangler d1 create must-export # put `database_id` into wrangler.jsonc
+bun run build
+bun run deploy
+bunx wrangler secret put NUXT_TMDB_TOKEN --config .output/server/wrangler.json
+```
+
+## Credits
+
+This product uses the TMDB API but is not endorsed or certified by TMDB. The project is not affiliated with Must.
+
+[MIT](LICENSE)
