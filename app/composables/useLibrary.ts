@@ -1,0 +1,75 @@
+import { FetchError } from "ofetch"
+
+import type { LibraryTitle, Profile } from "~/types/library"
+
+import loadLibrary from "~/utils/loadLibrary"
+import { fetchProfile } from "~/utils/must"
+
+/** Why the library is not available */
+export type LibraryError = "failed" | "notFound" | "private"
+
+/** How many posters are on the wall */
+const MAX_POSTERS = 78
+
+/**
+ * Library of a Must profile. The state is shared, so it survives a change of language.
+ *
+ * @returns Profile, its titles, loading progress and a function that loads all of this
+ */
+export default function () {
+  const profile = useState<Profile | undefined>("profile")
+  /** `undefined` until everything is loaded */
+  const titles = useState<LibraryTitle[] | undefined>("titles")
+  const error = useState<LibraryError | undefined>("error")
+  /** Paths of posters for the wall. Appear while the library is still loading */
+  const posters = useState<string[]>("posters", () => [])
+  const isLoading = useState("isLoading", () => false)
+  /** Finished share, from 0 to 1 */
+  const progress = useState("progress", () => 0)
+
+  /** Returns to the state before loading */
+  function reset() {
+    profile.value = undefined
+    titles.value = undefined
+    error.value = undefined
+    posters.value = []
+    progress.value = 0
+  }
+
+  /**
+   * Loads a profile and its library. Errors get into `error`.
+   *
+   * @param username - Username in Must
+   */
+  async function load(username: string) {
+    reset()
+    isLoading.value = true
+
+    try {
+      profile.value = await fetchProfile(username)
+
+      if (profile.value.isPrivate) {
+        error.value = "private"
+        return
+      }
+
+      titles.value = await loadLibrary(
+        profile.value,
+        (share) => {
+          progress.value = share
+        },
+        (loaded) => {
+          const paths = loaded.flatMap(({ posterPath }) => posterPath ?? [])
+          posters.value = [...posters.value, ...paths].slice(0, MAX_POSTERS)
+        },
+      )
+    } catch (loadError) {
+      error.value =
+        loadError instanceof FetchError && loadError.status === 404 ? "notFound" : "failed"
+    } finally {
+      isLoading.value = false
+    }
+  }
+
+  return { error, isLoading, load, posters, profile, progress, reset, titles }
+}
