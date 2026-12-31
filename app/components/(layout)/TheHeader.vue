@@ -15,7 +15,6 @@ const otherLocales = computed(() => locales.value.filter(({ code }) => code !== 
     </div>
 
     <div class="flex items-center rounded-full bg-default/70 p-1.5 backdrop-blur-xl">
-      <UButton color="neutral" external label="API" to="/api/docs" variant="ghost" />
       <UButton
         v-for="{ code } in otherLocales"
         :key="code"

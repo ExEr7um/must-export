@@ -24,7 +24,7 @@ describe("loadLibrary", () => {
         pendingIds: [],
       },
     ]
-    registerEndpoint("/api/v1/matches", { handler: () => responses.shift(), method: "POST" })
+    registerEndpoint("/api/matches", { handler: () => responses.shift(), method: "POST" })
 
     const onProgress = vi.fn<(progress: number) => void>()
 

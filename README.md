@@ -15,8 +15,6 @@ Must has no "unknown date", so people who moved an old list there have dozens of
 
 The browser loads the profile straight from Must and creates the files itself. The server is needed only to find titles in TMDB: it hides the token and keeps a cache, so popular titles are searched for once for everyone.
 
-This method is open to everyone. The documentation is at `/api/docs`, the OpenAPI document is at `/api/v1/openapi`.
-
 ## Development
 
 You need [Bun](https://bun.sh) (the version is in `packageManager` of `package.json`) and a free [TMDB token](https://www.themoviedb.org/settings/api).

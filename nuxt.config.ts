@@ -61,12 +61,7 @@ export default defineNuxtConfig({
     ],
   },
   nitro: { cloudflare: { deployConfig: true, nodeCompat: true } },
-  routeRules: {
-    "/": { prerender: true },
-    // The API is open: any site can call it from the browser
-    "/api/**": { cors: true },
-    "/ru/": { prerender: true },
-  },
+  routeRules: { "/": { prerender: true }, "/ru/": { prerender: true } },
   runtimeConfig: { tmdbToken: "" },
   ui: { colorMode: !process.env.STORYBOOK, experimental: { componentDetection: true } },
 })

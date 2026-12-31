@@ -4,7 +4,7 @@ import type { Match, MatchesResponse } from "#shared/schemas/match"
 
 import { MAX_IDS } from "#shared/schemas/match"
 
-/** How many titles the API searches for at a time */
+/** How many titles the server searches for at a time */
 const SEARCHES_PER_REQUEST = 15
 
 /** How many requests are sent at the same time */
@@ -21,7 +21,7 @@ export default async function (ids: number[], onProgress: (count: number) => voi
   const matches: Match[] = []
 
   const request = limitAsync(async (part: number[]) => {
-    const response = await $fetch<MatchesResponse>("/api/v1/matches", {
+    const response = await $fetch<MatchesResponse>("/api/matches", {
       body: { ids: part },
       method: "POST",
       retry: 2,

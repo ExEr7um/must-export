@@ -5,9 +5,8 @@ Before finishing: `bun run check`, `bun run eslint`, `bun run typecheck`, `bunx 
 ## Architecture
 
 - **The browser does almost everything.** It loads the profile straight from Must (`app/utils/must.ts`) and creates files (`app/exporters`). Exporters are pure functions.
-- **The server has one method**, `POST /api/v1/matches`: IDs of titles in Must → IDs in TMDB and IMDb. It exists to hide the TMDB token and to share a cache (`matches` in D1) between everyone. Do not add routes for what a browser can do: every call counts towards the limits of Cloudflare.
+- **The server has one method**, `POST /api/matches`: IDs of titles in Must → IDs in TMDB and IMDb. It exists to hide the TMDB token and to share a cache (`matches` in D1) between everyone. Do not add routes for what a browser can do: every call counts towards the limits of Cloudflare.
 - **A Worker on the free plan can send 50 requests and use 10 ms of CPU per call.** This is why the method searches for only 15 titles at a time and returns the rest in `pendingIds`.
-- **Schemas in `shared/schemas` are the source of the OpenAPI document** (`/api/v1/openapi`, docs at `/api/docs`).
 
 ### What is not obvious about Must
 
