@@ -17,13 +17,23 @@
   --color-must-900: #063a76;
   --color-must-950: #04254c;
 
-  --animate-drift: drift var(--drift-duration, 90s) linear infinite;
+  --animate-drift: drift 90s linear infinite;
 
   @keyframes drift {
     to {
-      transform: translateY(-50%);
+      --drift: -50%;
     }
   }
+}
+
+/*
+ * Offset of a column of posters. The variable is animated instead of `transform`, because Safari
+ * 27.3 stops animations of `transform` while the wheel turns: https://webkit.org/b/334875
+ */
+@property --drift {
+  inherits: false;
+  initial-value: 0%;
+  syntax: "<percentage>";
 }
 
 /* Surfaces of the Must app: the page, a sheet on it and buttons on the sheet */

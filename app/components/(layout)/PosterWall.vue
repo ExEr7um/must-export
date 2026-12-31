@@ -38,9 +38,8 @@ const columns = computed(() =>
       >
         <!-- The column is doubled, so the animation has no visible start -->
         <div
-          class="animate-drift motion-reduce:animate-none"
+          class="translate-y-(--drift) animate-drift motion-reduce:animate-none"
           :class="{ '[animation-direction:reverse]': columnIndex % 2 }"
-          :style="{ '--drift-duration': `${80 + columnIndex * 14}s` }"
         >
           <template v-for="copy in 2" :key="copy">
             <img
