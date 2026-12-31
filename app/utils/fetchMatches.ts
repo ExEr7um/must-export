@@ -5,10 +5,10 @@ import type { Match, MatchesResponse } from "#shared/schemas/match"
 import { MAX_IDS } from "#shared/schemas/match"
 
 /** How many titles the server searches for at a time */
-const SEARCHES_PER_REQUEST = 15
+const SEARCHES_PER_REQUEST = 6
 
 /** How many requests are sent at the same time */
-const CONCURRENCY = 4
+const CONCURRENCY = 8
 
 /**
  * Finds IDs of titles in TMDB and IMDb.

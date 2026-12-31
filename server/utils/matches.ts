@@ -14,10 +14,10 @@ import { mustFetch } from "#shared/utils/must"
 const MATCH_LIFETIME = 7 * 24 * 60 * 60 * 1000 // 7 days
 
 /**
- * How many titles are searched per request. A title needs up to 3 requests to TMDB, and a Cloudflare
- * Worker on the free plan can send only 50.
+ * How many titles are searched per request. A title takes about 1 ms of CPU, and a Cloudflare Worker
+ * on the free plan has only 10 ms.
  */
-const MAX_SEARCHES = 15
+const MAX_SEARCHES = 6
 
 /**
  * Finds titles from Must in TMDB. Returns everything found before for anyone and searches for a part
