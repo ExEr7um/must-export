@@ -25,7 +25,8 @@ export default async function (ids: number[], onProgress: (count: number) => voi
       body: { ids: part },
       method: "POST",
       retry: 2,
-      retryDelay: 1000,
+      // The server accepts a limited number of titles per minute, so a big library has to wait
+      retryDelay: ({ response }) => (response?.status === 429 ? 60 * 1000 : 1000), // A minute or a second
     })
 
     matches.push(...response.matches)
