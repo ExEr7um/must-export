@@ -1,5 +1,5 @@
 import { db, schema } from "@nuxthub/db"
-import { and, gt, sql } from "drizzle-orm"
+import { and, eq, gt, or, sql } from "drizzle-orm"
 import { compact, difference } from "es-toolkit"
 import { createError } from "nuxt/server"
 import { FetchError } from "ofetch"
@@ -10,8 +10,9 @@ import type { MustProduct } from "#shared/utils/must"
 
 import { mustFetch } from "#shared/utils/must"
 
-/** New seasons appear in TMDB, so old matches are searched again */
-const MATCH_LIFETIME = 7 * 24 * 60 * 60 * 1000 // 7 days
+/** New seasons appear in TMDB, so shows are searched again more often than movies */
+const SHOW_LIFETIME = 7 * 24 * 60 * 60 * 1000 // 7 days
+const MOVIE_LIFETIME = 90 * 24 * 60 * 60 * 1000 // 90 days
 
 /**
  * How many titles are searched per request. A title takes about 1 ms of CPU, and a Cloudflare Worker
@@ -27,7 +28,12 @@ const MAX_SEARCHES = 6
  * @returns Matches and IDs to ask for again
  */
 export async function findMatches(ids: number[]): Promise<MatchesResponse> {
-  const isFresh = gt(schema.matches.matchedAt, new Date(Date.now() - MATCH_LIFETIME))
+  const { matchedAt, seasons } = schema.matches
+  const now = Date.now()
+  // Only movies have no seasons
+  const isMovie = eq(seasons, [])
+  const isFreshMovie = and(isMovie, gt(matchedAt, new Date(now - MOVIE_LIFETIME)))
+  const isFresh = or(isFreshMovie, gt(matchedAt, new Date(now - SHOW_LIFETIME)))
   // D1 accepts only 100 parameters, so all IDs are one of them
   const isRequested = sql`${schema.matches.id} in (select value from json_each(${JSON.stringify(ids)}))`
 
