@@ -1,0 +1,207 @@
+import { chunk, keyBy } from "es-toolkit"
+
+import type { MustProduct } from "#shared/utils/must"
+import type { LibraryTitle, Profile, Season, Title } from "~/types/library"
+
+import { MUST_MAX_IDS, mustFetch } from "#shared/utils/must"
+
+interface MustProductDetails {
+  episode: null | { number: number }
+  show: null | { seasons: MustSeason[] }
+}
+
+interface MustProfile {
+  id: number
+  is_private: boolean
+  lists?: Profile["lists"]
+  name: string
+  uri: string
+  user_image: null | string
+}
+
+interface MustSeason {
+  episodes: number[]
+  number: number
+  season_id: number
+}
+
+interface MustUserProduct {
+  product: MustProduct
+  user_product_info: {
+    modified_at: null | string
+    rate: null | number
+    review: null | { body: string; reviewed_at: null | string }
+    status: LibraryTitle["status"] | null
+    user_season_info?: { episodes_watched: number }
+  }
+}
+
+/**
+ * Loads a public profile.
+ *
+ * @param username - Username in Must
+ * @returns Profile with IDs of all titles
+ */
+export async function fetchProfile(username: string): Promise<Profile> {
+  const profile = await mustFetch<MustProfile>(`/users/uri/${encodeURIComponent(username)}`)
+
+  return {
+    avatarUrl: profile.user_image
+      ? `https://media.mustapp.me/must/account/photo/w128${profile.user_image}`
+      : undefined,
+    id: profile.id,
+    isPrivate: profile.is_private,
+    lists: { shows: [], want: [], watched: [], ...profile.lists },
+    name: profile.name,
+    username: profile.uri,
+  }
+}
+
+/**
+ * Loads movies and shows with the marks of the user.
+ *
+ * @param userId - ID of the user
+ * @param ids - IDs of movies and shows
+ * @returns Titles the user has marked
+ */
+export async function fetchTitles(userId: number, ids: number[]): Promise<Title[]> {
+  const userProducts = await fetchUserProducts(userId, ids)
+
+  return userProducts.flatMap(({ product, user_product_info: info }) => {
+    if ((product.type !== "movie" && product.type !== "show") || !info.status) return []
+
+    return {
+      id: product.id,
+      [info.status === "want" ? "addedAt" : "watchedAt"]: toDateTime(info.modified_at),
+      posterPath: product.poster_file_path ?? undefined,
+      rating: info.rate ?? undefined,
+      releaseDate: product.release_date ?? undefined,
+      review: info.review?.body,
+      reviewedAt: toDateTime(info.review?.reviewed_at),
+      status: info.status,
+      title: product.title,
+      type: product.type,
+    }
+  })
+}
+
+/**
+ * Loads watched seasons and episodes of shows.
+ *
+ * @param userId - ID of the user
+ * @param ids - IDs of shows
+ * @returns Pairs of a show ID and its seasons with watched episodes
+ */
+export async function fetchWatchedSeasons(
+  userId: number,
+  ids: number[],
+): Promise<[id: number, seasons: Season[]][]> {
+  const shows = await Promise.all(ids.map(async (id) => ({ id, seasons: await fetchSeasons(id) })))
+
+  const seasonMarks = await fetchUserProducts(
+    userId,
+    shows.flatMap(({ seasons }) => seasons.map((season) => season.season_id)),
+  )
+
+  const seasonMarksById = keyBy(seasonMarks, ({ product }) => product.id)
+
+  const watchedShows = shows.map(({ id, seasons }) => ({
+    id,
+    seasons: seasons.flatMap((season) => {
+      const info = seasonMarksById[season.season_id]?.user_product_info
+
+      return info?.user_season_info?.episodes_watched ? { ...season, info } : []
+    }),
+  }))
+
+  const episodeMarks = await fetchUserProducts(
+    userId,
+    watchedShows.flatMap(({ seasons }) => seasons.flatMap(({ episodes }) => episodes)),
+  )
+
+  const episodeMarksById = keyBy(episodeMarks, ({ product }) => product.id)
+
+  return watchedShows.map(({ id, seasons }) => [
+    id,
+    seasons.map(({ episodes, firstEpisodeNumber, info, number, season_id: seasonId }) => ({
+      episodes: episodes.flatMap((episodeId, index) => {
+        const episode = episodeMarksById[episodeId]
+
+        if (episode?.user_product_info.status !== "watched") return []
+
+        return {
+          number: firstEpisodeNumber + index,
+          title: episode.product.title,
+          watchedAt: toDateTime(episode.user_product_info.modified_at ?? info.modified_at),
+        }
+      }),
+      id: seasonId,
+      number,
+      rating: info.rate ?? undefined,
+      review: info.review?.body,
+      watchedAt: toDateTime(info.modified_at),
+    })),
+  ])
+}
+
+/**
+ * Loads seasons of a show with the number of the first episode in each.
+ *
+ * Some shows, mostly anime, count episodes through all seasons: season 2 of Naruto starts with
+ * episode 53. Must returns only IDs of episodes, so the first episode of the second season is
+ * requested to find out which way the show is numbered.
+ *
+ * @param showId - ID of the show
+ * @returns All seasons of the show
+ */
+async function fetchSeasons(showId: number) {
+  const { show } = await mustFetch<MustProductDetails>(`/products/${showId}`)
+  const seasons = (show?.seasons ?? []).filter(({ episodes }) => episodes.length > 0)
+  // Specials are season 0 and have their own numbers
+  const secondSeason = seasons.filter(({ number }) => number > 0)[1]
+  const secondSeasonStart =
+    secondSeason && (await mustFetch<MustProductDetails>(`/products/${secondSeason.episodes[0]}`))
+  const isNumberedThrough = secondSeasonStart ? secondSeasonStart.episode?.number !== 1 : false
+
+  let nextNumber = 1
+
+  return seasons.map((season) => {
+    if (!isNumberedThrough || season.number === 0) return { ...season, firstEpisodeNumber: 1 }
+
+    const firstEpisodeNumber = nextNumber
+    nextNumber += season.episodes.length
+
+    return { ...season, firstEpisodeNumber }
+  })
+}
+
+/**
+ * Loads the marks of the user on movies, shows, seasons or episodes.
+ *
+ * @param userId - ID of the user
+ * @param ids - IDs of anything that can be marked
+ * @returns Marks
+ */
+async function fetchUserProducts(userId: number, ids: number[]) {
+  const responses = await Promise.all(
+    chunk(ids, MUST_MAX_IDS).map((part) =>
+      mustFetch<MustUserProduct[]>(`/users/id/${userId}/products`, {
+        body: { ids: part },
+        method: "POST",
+        query: { embed: "product,review" },
+      }),
+    ),
+  )
+
+  return responses.flat()
+}
+
+/**
+ * Drops microseconds, which not every service can read.
+ *
+ * @param date - Date from Must
+ * @returns Date with milliseconds
+ */
+function toDateTime(date: null | string | undefined) {
+  return date ? new Date(date).toISOString() : undefined
+}
