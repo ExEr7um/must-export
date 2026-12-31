@@ -1,7 +1,6 @@
 import { z } from "zod"
 
-/** How many titles one request accepts */
-export const MAX_IDS = 500
+import { MATCHES_MAX_IDS } from "#shared/utils/matches"
 
 /** Title from Must found in other services */
 export interface Match {
@@ -21,5 +20,5 @@ export interface MatchesResponse {
 
 /** IDs of movies and shows in Must */
 export const matchesRequestSchema = z.object({
-  ids: z.array(z.int().positive()).min(1).max(MAX_IDS),
+  ids: z.array(z.int().positive()).min(1).max(MATCHES_MAX_IDS),
 })

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import * as uiLocales from "@nuxt/ui/locale"
+import { en, ru } from "@nuxt/ui/locale"
 
 const { locale } = useI18n()
 const { name, url } = useSiteConfig()
@@ -15,5 +15,5 @@ useSeoMeta({
 </script>
 
 <template>
-  <UApp :locale="uiLocales[locale]"><NuxtPage /></UApp>
+  <UApp :locale="{ en, ru }[locale]"><NuxtPage /></UApp>
 </template>

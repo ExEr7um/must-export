@@ -2,7 +2,7 @@ import { chunk, limitAsync } from "es-toolkit"
 
 import type { Match, MatchesResponse } from "#shared/schemas/match"
 
-import { MAX_IDS } from "#shared/schemas/match"
+import { MATCHES_MAX_IDS } from "#shared/utils/matches"
 
 /** How many titles the server searches for at a time */
 const SEARCHES_PER_REQUEST = 6
@@ -35,7 +35,7 @@ export default async function (ids: number[], onProgress: (count: number) => voi
   }, CONCURRENCY)
 
   // The first requests return everything already known, the next ones search for the rest
-  let parts = chunk(ids, MAX_IDS)
+  let parts = chunk(ids, MATCHES_MAX_IDS)
 
   while (parts.length > 0) {
     const pendingIds = await Promise.all(parts.map((part) => request(part)))
