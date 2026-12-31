@@ -1,0 +1,4 @@
+User-Agent: *
+Allow: /
+
+Sitemap: https://must-export.exer7um.workers.dev/sitemap_index.xml

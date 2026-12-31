@@ -4,13 +4,16 @@ import { builtinPresets } from "unimport"
 import removeTestId from "./app/utils/removeTestId.ts"
 
 /** Modules used in every environment. They must be listed in `dependencies` */
-const modules = ["@nuxt/ui", "@nuxthub/core", "@nuxtjs/i18n", "@vueuse/nuxt"]
+const modules = ["@nuxt/ui", "@nuxthub/core", "@nuxtjs/i18n", "@nuxtjs/sitemap", "@vueuse/nuxt"]
 
 /** Modules used only in development. They are listed in `devDependencies` and missing from the build */
 const devModules = [...modules, "@nuxt/a11y", "@nuxt/hints"]
 
 /** Modules used only in tests */
 const testModules = [...modules, "@nuxt/test-utils/module"]
+
+/** Public address of the site, for links in search results */
+const url = "https://must-export.exer7um.workers.dev"
 
 export default defineNuxtConfig({
   $development: { modules: devModules },
@@ -20,7 +23,7 @@ export default defineNuxtConfig({
     nitro: { preset: "cloudflare-module" },
     vite: { vue: { template: { compilerOptions: { nodeTransforms: [removeTestId] } } } },
   },
-  $test: { modules: testModules, ui: { colorMode: false } },
+  $test: { modules: testModules, sitemap: { enabled: false }, ui: { colorMode: false } },
   alias: {
     "#storybook": fileURLToPath(new URL(".storybook", import.meta.url)),
     "#tests": fileURLToPath(new URL("app/tests", import.meta.url)),
@@ -36,6 +39,7 @@ export default defineNuxtConfig({
   future: { compatibilityVersion: 5 },
   hub: { db: "sqlite" },
   i18n: {
+    baseUrl: url,
     // Pages are prerendered, so every language needs its own URL. Only `/` gets to the server, which
     // redirects to the language of the browser
     defaultLocale: "en",
@@ -66,7 +70,14 @@ export default defineNuxtConfig({
     ],
   },
   nitro: { cloudflare: { deployConfig: true, nodeCompat: true } },
-  routeRules: { "/en/": { prerender: true }, "/ru/": { prerender: true } },
+  routeRules: {
+    "/en/": { prerender: true },
+    "/en/must-down/": { prerender: true },
+    "/ru/": { prerender: true },
+    "/ru/must-down/": { prerender: true },
+  },
   runtimeConfig: { tmdbToken: "" },
+  site: { name: "Must Export", trailingSlash: true, url },
+  sitemap: { zeroRuntime: true },
   ui: { colorMode: !process.env.STORYBOOK, experimental: { componentDetection: true } },
 })
