@@ -132,7 +132,7 @@ export async function fetchWatchedSeasons(
         return {
           number: firstEpisodeNumber + index,
           title: episode.product.title,
-          watchedAt: toDateTime(episode.user_product_info.modified_at ?? info.modified_at),
+          watchedAt: getEpisodeDate(episode.user_product_info.modified_at, info.modified_at),
         }
       }),
       id: seasonId,
@@ -195,6 +195,22 @@ async function fetchUserProducts(userId: number, ids: number[]) {
   )
 
   return responses.flat()
+}
+
+/**
+ * Picks the watch date of an episode. On 2 April 2019 Must put that day on many episodes watched
+ * before, but kept the dates of their seasons. An episode cannot be watched later than its season,
+ * so the earlier date is the right one.
+ *
+ * @param episodeDate - Date of the episode from Must
+ * @param seasonDate - Date of its season from Must
+ * @returns Watch date
+ */
+function getEpisodeDate(episodeDate: null | string, seasonDate: null | string) {
+  const isAfterSeason =
+    episodeDate && seasonDate && Date.parse(episodeDate) > Date.parse(seasonDate)
+
+  return toDateTime(isAfterSeason ? seasonDate : (episodeDate ?? seasonDate))
 }
 
 /**

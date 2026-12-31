@@ -1,9 +1,0 @@
-name: Update of the release branch
-
-on:
-  repository_dispatch:
-    types: [deploy]
-
-jobs:
-  release:
-    uses: ExEr7um/workflows/.github/workflows/release.yml@v0.13.1

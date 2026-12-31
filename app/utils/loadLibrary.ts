@@ -1,4 +1,4 @@
-import { chunk, limitAsync } from "es-toolkit"
+import { chunk, limitAsync, maxBy } from "es-toolkit"
 
 import type { LibraryTitle, Profile, Title } from "~/types/library"
 
@@ -83,15 +83,22 @@ export default async function (
   return titles.map((title) => {
     const match = matchesById.get(title.id)
     const seasonIds = new Map(match?.seasons.map(({ number, tmdbId }) => [number, tmdbId]))
+    const watchedSeasons = seasonsById.get(title.id) ?? []
+    const lastEpisode = maxBy(
+      watchedSeasons.flatMap(({ episodes }) => episodes),
+      ({ watchedAt }) => (watchedAt ? Date.parse(watchedAt) : 0),
+    )
 
     return {
       ...title,
       imdbId: match?.imdbId ?? undefined,
-      seasons: (seasonsById.get(title.id) ?? []).map((season) => ({
+      seasons: watchedSeasons.map((season) => ({
         ...season,
         tmdbId: seasonIds.get(season.number),
       })),
       tmdbId: match?.tmdbId,
+      // The date of a show in Must also changes without watching anything
+      watchedAt: lastEpisode?.watchedAt ?? title.watchedAt,
     }
   })
 }

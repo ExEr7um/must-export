@@ -12,7 +12,8 @@ describe("loadLibrary", () => {
   test("asks for pending titles again and joins everything", async () => {
     const { seasons: showSeasons, ...show } = SHOW
     const seasons = showSeasons.map(({ tmdbId, ...season }) => season)
-    fetchTitles.mockResolvedValue([MOVIE, { ...show, imdbId: undefined, tmdbId: undefined }])
+    // The show was changed in Must after the last episode
+    fetchTitles.mockResolvedValue([MOVIE, { ...show, watchedAt: "2026-01-01T10:00:00.000Z" }])
     fetchWatchedSeasons.mockResolvedValue([[3, seasons]])
 
     const responses = [
