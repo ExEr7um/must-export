@@ -92,13 +92,13 @@ const unsupportedCount = computed(() => result.skipped.length - unmatched.value.
 <i18n lang="yaml">
 en:
   files:
-    backup: Download ZIP for PRO and VIP
+    backup: Download ZIP for PRO
     library: Download
     ratings: Download ratings
     table: Download CSV
     watched: Download Watched
     watchlist: Download Want
-  open: Open the import page
+  open: Import page
   shows: "Letterboxd does not accept series, left out: {count}."
   steps:
     csv: Every movie, series, season and episode is a separate row.
@@ -123,13 +123,13 @@ en:
   unrated: "The format has no place for watched titles without a rating, left out: {count}."
 ru:
   files:
-    backup: Скачать ZIP для PRO и VIP
+    backup: Скачать ZIP для PRO
     library: Скачать
     ratings: Скачать оценки
     table: Скачать CSV
     watched: Скачать «Просмотрены»
     watchlist: Скачать «Посмотрю»
-  open: Открыть страницу импорта
+  open: Страница импорта
   shows: "Letterboxd не принимает сериалы, не попало в файлы: {count}."
   steps:
     csv: Каждый фильм, сериал, сезон и эпизод — отдельная строка.

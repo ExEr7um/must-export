@@ -15,6 +15,8 @@ const emit = defineEmits<{
 
 const { n, t } = useI18n()
 
+const heading = useTemplateRef("heading")
+
 const stats = computed(() => {
   const watched = titles.filter(({ status }) => status !== "want")
   const shows = watched.filter(({ type }) => type === "show")
@@ -27,6 +29,9 @@ const stats = computed(() => {
     { count: episodes.length, name: "episodes" },
   ]
 })
+
+// The form with the focus is gone by now, so screen readers would not notice the result
+onMounted(() => heading.value?.focus())
 </script>
 
 <template>
@@ -34,7 +39,9 @@ const stats = computed(() => {
     <div class="flex items-center gap-4 max-sm:w-full sm:gap-5">
       <UAvatar :alt="profile.name" class="size-16 text-2xl sm:size-20" :src="profile.avatarUrl" />
       <div class="text-2xl leading-tight font-bold tracking-tight sm:text-3xl">
-        <h1 class="text-highlighted">{{ profile.name }}</h1>
+        <h1 ref="heading" class="text-highlighted outline-none" tabindex="-1">
+          {{ profile.name }}
+        </h1>
         <p class="text-dimmed">@{{ profile.username }}</p>
       </div>
       <UButton
