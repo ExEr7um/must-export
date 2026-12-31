@@ -47,7 +47,11 @@ export default defineNuxtConfig({
     strategy: "prefix",
     trailingSlash: true,
   },
-  icon: { clientBundle: { scan: true } },
+  icon: {
+    clientBundle: { scan: true },
+    // Logos that Simple Icons does not have
+    customCollections: [{ dir: "./app/assets/icons", prefix: "service" }],
+  },
   imports: {
     presets: [
       builtinPresets.vitest,
