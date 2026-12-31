@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import type { ExportTarget } from "~/types/export"
 
-import { POPULAR_POSTERS } from "~/constants/posters"
 import createExport from "~/exporters/index"
 import { findBulkDays } from "~/utils/bulkDays"
 
@@ -50,107 +49,85 @@ const result = computed(() => {
 </script>
 
 <template>
-  <div class="relative isolate flex min-h-dvh flex-col overflow-clip">
-    <!-- Posters: well-known ones at first, then from the library of the user -->
-    <PosterWall
-      :key="posters.length > 0 ? 'library' : 'popular'"
-      class="absolute inset-x-0 top-0 -z-10"
-      :class="
-        titles
-          ? 'h-96 sm:h-112'
-          : 'h-dvh lg:left-1/2 lg:h-[calc(100dvh-12rem)] lg:mask-b-from-75% lg:mask-l-from-65% lg:mask-l-to-100%'
-      "
-      :posters="posters.length > 0 ? posters : POPULAR_POSTERS"
-      :progress="isLoading ? progress : 1"
-    />
+  <ThePage :is-full-screen="!result" :posters :progress="isLoading ? progress : 1">
+    <!-- Library -->
+    <main v-if="titles && profile && result" class="grow space-y-10 py-8 sm:space-y-12 sm:py-10">
+      <ProfileSummary :profile :titles @reset="reset" />
 
-    <UContainer class="flex w-full max-w-7xl grow flex-col">
-      <TheHeader />
+      <div class="grid items-start gap-6 lg:grid-cols-[1fr_23rem] lg:gap-8">
+        <div class="space-y-3">
+          <ExportTargets v-model="target" />
 
-      <!-- Library -->
-      <TheSheet v-if="titles && profile && result" class="mt-40 sm:mt-52">
-        <main class="grow space-y-10 py-8 sm:space-y-12 sm:py-10">
-          <ProfileSummary :profile :titles @reset="reset" />
+          <USwitch
+            v-if="bulkDaysCount > 0 && !isCopy"
+            v-model="isBulkOmitted"
+            class="flex-row-reverse justify-between gap-4 rounded-3xl bg-elevated p-5 sm:p-6"
+            data-testid="bulk"
+            :description="t('bulk.description', { count: bulkDaysCount }, bulkDaysCount)"
+            :label="t('bulk.label')"
+            size="xl"
+            :ui="{
+              description: 'text-sm font-medium text-pretty',
+              label: 'text-lg font-bold tracking-tight text-highlighted',
+              thumb: 'bg-white',
+              wrapper: 'ms-0',
+            }"
+          />
+        </div>
 
-          <div class="grid items-start gap-6 lg:grid-cols-[1fr_23rem] lg:gap-8">
-            <div class="space-y-3">
-              <ExportTargets v-model="target" />
+        <ExportFiles class="lg:sticky lg:top-6 lg:mt-13" :posters :result :target />
+      </div>
+    </main>
 
-              <USwitch
-                v-if="bulkDaysCount > 0 && !isCopy"
-                v-model="isBulkOmitted"
-                class="flex-row-reverse justify-between gap-4 rounded-3xl bg-elevated p-5 sm:p-6"
-                data-testid="bulk"
-                :description="t('bulk.description', { count: bulkDaysCount }, bulkDaysCount)"
-                :label="t('bulk.label')"
-                size="xl"
-                :ui="{
-                  description: 'text-sm font-medium text-pretty',
-                  label: 'text-lg font-bold tracking-tight text-highlighted',
-                  thumb: 'bg-white',
-                  wrapper: 'ms-0',
-                }"
-              />
-            </div>
+    <!-- First screen -->
+    <main v-else class="flex grow flex-col">
+      <div class="flex grow flex-col justify-center gap-8 py-8 lg:max-w-xl xl:max-w-2xl">
+        <ProfileProgress v-if="isLoading && profile" :profile :progress />
 
-            <ExportFiles class="lg:sticky lg:top-6 lg:mt-13" :posters :result :target />
-          </div>
-        </main>
-        <TheFooter />
-      </TheSheet>
-
-      <!-- First screen -->
-      <TheSheet v-else class="mt-[34dvh] lg:mt-0" is-mobile-only>
-        <main class="flex grow flex-col">
-          <div class="flex grow flex-col justify-center gap-8 py-8 lg:max-w-xl xl:max-w-2xl">
-            <ProfileProgress v-if="isLoading && profile" :profile :progress />
-
-            <template v-else>
-              <div class="space-y-5">
-                <h1
-                  class="text-4xl leading-[1.02] font-bold tracking-tighter text-balance sm:text-6xl xl:text-7xl"
-                >
-                  <span class="block text-highlighted">{{ t("title") }}</span>
-                  <span class="block text-dimmed">{{ t("subtitle") }}</span>
-                </h1>
-                <p class="max-w-lg text-lg font-medium text-pretty text-muted sm:text-xl">
-                  {{ t("description") }}
-                </p>
-              </div>
-
-              <ProfileForm :is-loading @submit="load" />
-
-              <UAlert
-                v-if="error"
-                :actions="
-                  error === 'failed'
-                    ? [
-                        {
-                          color: 'error',
-                          label: t('errors.failed.check'),
-                          to: localePath('must-down'),
-                          variant: 'soft',
-                        },
-                      ]
-                    : []
-                "
-                color="error"
-                data-testid="error"
-                :description="t(`errors.${error}.description`)"
-                icon="i-lucide-circle-alert"
-                :title="t(`errors.${error}.title`)"
-                :ui="{ root: 'rounded-3xl p-5' }"
-                variant="soft"
-              />
-            </template>
+        <template v-else>
+          <div class="space-y-5">
+            <h1
+              class="text-4xl leading-[1.02] font-bold tracking-tighter text-balance sm:text-6xl xl:text-7xl"
+            >
+              <span class="block text-highlighted">{{ t("title") }}</span>
+              <span class="block text-dimmed">{{ t("subtitle") }}</span>
+            </h1>
+            <p class="max-w-lg text-lg font-medium text-pretty text-muted sm:text-xl">
+              {{ t("description") }}
+            </p>
           </div>
 
-          <ExportQuestions class="py-6" />
-        </main>
-        <TheFooter />
-      </TheSheet>
-    </UContainer>
-  </div>
+          <ProfileForm :is-loading @submit="load" />
+
+          <UAlert
+            v-if="error"
+            :actions="
+              error === 'failed'
+                ? [
+                    {
+                      color: 'error',
+                      label: t('errors.failed.check'),
+                      to: localePath('must-down'),
+                      variant: 'soft',
+                    },
+                  ]
+                : []
+            "
+            color="error"
+            data-testid="error"
+            :description="t(`errors.${error}.description`)"
+            icon="i-lucide-circle-alert"
+            role="alert"
+            :title="t(`errors.${error}.title`)"
+            :ui="{ root: 'rounded-3xl p-5' }"
+            variant="soft"
+          />
+        </template>
+      </div>
+
+      <ExportQuestions class="py-6" />
+    </main>
+  </ThePage>
 </template>
 
 <i18n lang="yaml">
@@ -162,7 +139,7 @@ en:
   errors:
     failed:
       check: Check whether Must is working
-      description: Must or TMDB did not respond. Load the profile again, what was already found will load faster.
+      description: Must did not respond. Load the profile again.
       title: The profile did not load
     notFound:
       description: Check the link or the username. You can copy the link from your profile in Must.
@@ -183,7 +160,7 @@ ru:
   errors:
     failed:
       check: Проверить, работает ли Must
-      description: Must или TMDB не ответили. Загрузи профиль еще раз, уже найденное загрузится быстрее.
+      description: Must не ответил. Загрузи профиль еще раз.
       title: Не удалось загрузить профиль
     notFound:
       description: Проверь ссылку или username. Ссылку можно скопировать в своем профиле в Must.

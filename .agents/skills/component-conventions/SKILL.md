@@ -22,7 +22,7 @@ description: Rules for components of Must Export — folders, styles with Nuxt U
 The interface speaks the language of the Must app, so people see at once what it is about:
 
 - **Color comes from posters.** The interface itself is graphite (white in the light theme) with one accent, `primary` — the blue of Must. Icons of services keep their own colors. No gradients except in the logo.
-- **Content lies on a sheet** (`TheSheet`) over a wall of posters. Surfaces: `bg-default` → `bg-muted` (sheet) → `bg-elevated` (cards) → `bg-accented` (buttons on cards).
+- **Content lies on a sheet** (`ThePage`) over a wall of posters. Surfaces: `bg-default` → `bg-muted` (sheet) → `bg-elevated` (cards) → `bg-accented` (buttons on cards).
 - **Posters on the wall stand at the angle of the slash in the logo of Must**, 30°.
 - Buttons are pills, the main one is `h-14`. Cards are `rounded-3xl`, posters are `rounded-lg`.
 - Headings have two lines of one size: `text-highlighted` and `text-dimmed`. Numbers stand over their labels.

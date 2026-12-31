@@ -2,7 +2,6 @@
 import { FetchError } from "ofetch"
 
 import { mustFetch } from "#shared/utils/must"
-import { POPULAR_POSTERS } from "~/constants/posters"
 
 const { t } = useI18n()
 const localePath = useLocalePath()
@@ -39,85 +38,76 @@ const state = computed(() =>
 </script>
 
 <template>
-  <div class="relative isolate flex min-h-dvh flex-col overflow-clip">
-    <PosterWall class="absolute inset-x-0 top-0 -z-10 h-96 sm:h-112" :posters="POPULAR_POSTERS" />
+  <ThePage>
+    <main class="grow space-y-10 py-8 sm:space-y-14 sm:py-12">
+      <h1 class="text-4xl leading-[1.02] font-bold tracking-tighter text-balance sm:text-6xl">
+        <span class="block text-highlighted">{{ t("title") }}</span>
+        <span class="block text-dimmed">{{ t("subtitle") }}</span>
+      </h1>
 
-    <UContainer class="flex w-full max-w-7xl grow flex-col">
-      <TheHeader />
+      <!-- Status -->
+      <div
+        aria-live="polite"
+        class="flex flex-col gap-6 rounded-3xl bg-elevated p-6 sm:flex-row sm:items-center sm:p-8"
+        data-testid="status"
+      >
+        <UIcon
+          class="size-12 shrink-0"
+          :class="{
+            'animate-spin text-muted': state === 'checking',
+            'text-error': state === 'down',
+            'text-success': state === 'up',
+          }"
+          :name="
+            {
+              checking: 'i-lucide-loader-circle',
+              down: 'i-lucide-circle-x',
+              up: 'i-lucide-circle-check',
+            }[state]
+          "
+        />
+        <div class="grow space-y-1">
+          <p class="text-2xl font-bold tracking-tight text-highlighted">
+            {{ t(`status.${state}.title`) }}
+          </p>
+          <p class="max-w-2xl font-medium text-pretty text-muted">
+            {{ t(`status.${state}.description`) }}
+          </p>
+        </div>
+        <div class="flex shrink-0 flex-wrap gap-2">
+          <UButton
+            v-if="state === 'up'"
+            data-testid="export"
+            :label="t('export')"
+            size="xl"
+            :to="localePath('index')"
+          />
+          <UButton
+            class="bg-accented"
+            color="neutral"
+            data-testid="refresh"
+            :disabled="state === 'checking'"
+            :label="t('refresh')"
+            size="xl"
+            variant="soft"
+            @click="refresh()"
+          />
+        </div>
+      </div>
 
-      <TheSheet class="mt-40 sm:mt-52">
-        <main class="grow space-y-10 py-8 sm:space-y-14 sm:py-12">
-          <h1 class="text-4xl leading-[1.02] font-bold tracking-tighter text-balance sm:text-6xl">
-            <span class="block text-highlighted">{{ t("title") }}</span>
-            <span class="block text-dimmed">{{ t("subtitle") }}</span>
-          </h1>
-
-          <!-- Status -->
-          <div
-            aria-live="polite"
-            class="flex flex-col gap-6 rounded-3xl bg-elevated p-6 sm:flex-row sm:items-center sm:p-8"
-            data-testid="status"
-          >
-            <UIcon
-              class="size-12 shrink-0"
-              :class="{
-                'animate-spin text-muted': state === 'checking',
-                'text-error': state === 'down',
-                'text-success': state === 'up',
-              }"
-              :name="
-                {
-                  checking: 'i-lucide-loader-circle',
-                  down: 'i-lucide-circle-x',
-                  up: 'i-lucide-circle-check',
-                }[state]
-              "
-            />
-            <div class="grow space-y-1">
-              <p class="text-2xl font-bold tracking-tight text-highlighted">
-                {{ t(`status.${state}.title`) }}
-              </p>
-              <p class="max-w-2xl font-medium text-pretty text-muted">
-                {{ t(`status.${state}.description`) }}
-              </p>
-            </div>
-            <div class="flex shrink-0 flex-wrap gap-2">
-              <UButton
-                v-if="state === 'up'"
-                data-testid="export"
-                :label="t('export')"
-                size="xl"
-                :to="localePath('index')"
-              />
-              <UButton
-                class="bg-accented"
-                color="neutral"
-                data-testid="refresh"
-                :disabled="state === 'checking'"
-                :label="t('refresh')"
-                size="xl"
-                variant="soft"
-                @click="refresh()"
-              />
-            </div>
-          </div>
-
-          <!-- Explanations -->
-          <div class="grid gap-x-10 gap-y-8 md:grid-cols-3">
-            <section v-for="section in sections" :key="section" class="space-y-2">
-              <h2 class="text-xl font-bold tracking-tight text-balance text-highlighted">
-                {{ t(`sections.${section}.title`) }}
-              </h2>
-              <p class="font-medium text-pretty text-muted">
-                {{ t(`sections.${section}.description`) }}
-              </p>
-            </section>
-          </div>
-        </main>
-        <TheFooter />
-      </TheSheet>
-    </UContainer>
-  </div>
+      <!-- Explanations -->
+      <div class="grid gap-x-10 gap-y-8 md:grid-cols-3">
+        <section v-for="section in sections" :key="section" class="space-y-2">
+          <h2 class="text-xl font-bold tracking-tight text-balance text-highlighted">
+            {{ t(`sections.${section}.title`) }}
+          </h2>
+          <p class="font-medium text-pretty text-muted">
+            {{ t(`sections.${section}.description`) }}
+          </p>
+        </section>
+      </div>
+    </main>
+  </ThePage>
 </template>
 
 <i18n lang="yaml">
