@@ -2,6 +2,12 @@
 
 Export your [Must](https://mustapp.com) history to other trackers without losing dates. Paste a link to a public profile or its username, choose a service and download the files.
 
+**[Open Must Export](https://must-export.exer7um.workers.dev)**
+
+![The start page of Must Export](.github/preview.jpg)
+
+## What goes where
+
 | Target      | Movies | Episodes with dates                     | Ratings                   | Reviews | Watchlist |
 | ----------- | ------ | --------------------------------------- | ------------------------- | ------- | --------- |
 | Trakt       | Yes    | Yes                                     | Movies, shows and seasons | No      | Yes       |
@@ -50,8 +56,14 @@ bunx wrangler secret put NUXT_TMDB_TOKEN --config .output/server/wrangler.json
 
 Restart the dev server after a build: NuxtHub keeps the connection to the database in `node_modules`, and the build replaces it with D1.
 
+## Contributing
+
+Issues and pull requests are welcome. [CLAUDE.md](CLAUDE.md) describes the architecture, what is known about the API of Must and [how to add a service](CLAUDE.md#adding-a-service).
+
 ## Credits
 
-This product uses the TMDB API but is not endorsed or certified by TMDB. The project is not affiliated with Must.
+This product uses the TMDB API but is not endorsed or certified by TMDB. The project is not affiliated with Must or the services it exports to.
+
+## License
 
 [MIT](LICENSE)
