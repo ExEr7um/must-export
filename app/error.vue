@@ -48,7 +48,7 @@ en:
     title: No such page
 ru:
   failed:
-    subtitle: попробуй чуть позже
+    subtitle: попробуйте чуть позже
     title: Что-то сломалось
   home: На главную
   notFound:

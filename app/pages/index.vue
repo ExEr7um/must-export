@@ -193,19 +193,19 @@ ru:
   errors:
     failed:
       check: Проверить, работает ли Must
-      description: Must не ответил. Загрузи профиль еще раз.
+      description: Must не ответил. Загрузите профиль еще раз.
       title: Не удалось загрузить профиль
     notFound:
-      description: Проверь ссылку или username. Ссылку можно скопировать в своем профиле в Must.
+      description: Проверьте ссылку или username. Ссылку можно скопировать в своем профиле в Must.
       title: Такого профиля нет
     private:
-      description: Открой профиль в настройках Must и загрузи его еще раз.
+      description: Откройте профиль в настройках Must и загрузите его еще раз.
       title: Профиль закрыт
   seo:
-    description: Экспортируй фильмы, сериалы, оценки и отзывы из приложения Must (mustapp) в Trakt, Letterboxd, Simkl, Yamtrack, Ryot и формат IMDb. Бесплатно, нужна только ссылка на открытый профиль.
+    description: Экспортируйте фильмы, сериалы, оценки и отзывы из приложения Must (mustapp) в Trakt, Letterboxd, Simkl, Yamtrack, Ryot и формат IMDb. Бесплатно, нужна только ссылка на открытый профиль.
     title: Экспорт из Must в Trakt, Letterboxd и другие сервисы
   subtitle: со всеми датами
-  title: Экспортируй свою историю из Must
+  title: Экспортируйте историю из Must
   unmatched:
     description: Для файлов сервисов нужны ID из TMDB, а поиск там не завершился. Сохранить историю в JSON или CSV можно уже сейчас.
     reload: Загрузить еще раз

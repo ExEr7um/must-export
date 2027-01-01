@@ -28,7 +28,7 @@ The interface speaks the language of the Must app, so people see at once what it
 
 ## Texts
 
-- Translations live in the `<i18n>` block of the component, English and Russian. Address the user in Russian as "ты".
+- Translations live in the `<i18n>` block of the component, English and Russian. Address the user in Russian as "вы", like Must does.
 - Name things the way Must does: «Посмотрю» (Want), «Просмотрены» (Watched), «Сериалы» (Series), «эпизод», «отзыв». "Watchlist" is only for the list of the other service.
 - `@`, `{`, `}` and `|` have a meaning in messages. Escape them: `{'@'}`.
 
