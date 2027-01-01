@@ -123,10 +123,10 @@ describe("simkl", () => {
 
     expect(files[0]!.content).toBe(
       `Type,Title,Year,TMDB,IMDB_ID,Watchlist,LastEpWatched,WatchedDate,Rating
-movie,First Movie,2001,101,tt0000001,completed,,2024-03-02,8
+movie,First Movie,2001,101,tt0000001,completed,,02-03-2024,8
 movie,Second Movie,2002,102,tt0000002,plan to watch,,,
-tv,First Show,2003,103,tt0000003,watching,s1e2,2024-01-05,
-movie,Unknown Movie,,,,completed,,2024-05-01,
+tv,First Show,2003,103,tt0000003,watching,s1e2,05-01-2024,
+movie,Unknown Movie,,,,completed,,01-05-2024,
 `,
     )
     expect(unmatched).toBeUndefined()

@@ -82,7 +82,8 @@ function toRow(title: LibraryTitle) {
     Title: title.title,
     TMDB: title.tmdbId,
     Type: title.type === "movie" ? "movie" : "tv",
-    WatchedDate: toDay(title.watchedAt),
+    // `DD-MM-YYYY`, Simkl does not list `YYYY-MM-DD` among the formats it reads
+    WatchedDate: toDay(title.watchedAt)?.split("-").toReversed().join("-"),
     Watchlist: STATUSES[title.status].csv,
     Year: getYear(title),
   }
