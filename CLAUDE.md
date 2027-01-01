@@ -24,7 +24,7 @@ The API is not documented. All of this was checked on live profiles:
 
 1. An exporter in `app/exporters` and its name in `ExportTarget` and `exporters`.
 2. A card in `ExportTargets.vue`, instructions in `ExportFiles.vue`.
-3. If a service accepts only episodes, write the date to every episode. If it cannot store something, return it in `skipped`, so the user sees it.
+3. If a service accepts only episodes, write the date to every episode. If it cannot store something, return it in `unsupported`, so the user sees it.
 4. Check the format against the code or the documentation of the service, not against examples from the internet.
 
 ## Simplicity

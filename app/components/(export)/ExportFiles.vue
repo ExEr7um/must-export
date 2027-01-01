@@ -20,9 +20,6 @@ const importUrls: Partial<Record<ExportTarget, string>> = {
   simkl: "https://simkl.com/apps/import/",
   trakt: "https://app.trakt.tv/settings/data",
 }
-
-const unmatched = computed(() => result.skipped.filter(({ reason }) => reason === "unmatched"))
-const unsupportedCount = computed(() => result.skipped.length - unmatched.value.length)
 </script>
 
 <template>
@@ -78,11 +75,13 @@ const unsupportedCount = computed(() => result.skipped.length - unmatched.value.
         <p>{{ t(`steps.${target}`) }}</p>
 
         <!-- What is missing from the files -->
-        <p v-if="unsupportedCount > 0" data-testid="unsupported">
-          {{ t(target === "letterboxd" ? "shows" : "unrated", { count: unsupportedCount }) }}
+        <p v-if="result.unsupported?.length" data-testid="unsupported">
+          {{
+            t(target === "letterboxd" ? "shows" : "unrated", { count: result.unsupported.length })
+          }}
         </p>
-        <p v-if="unmatched.length > 0" data-testid="unmatched">
-          {{ t("unmatched", { titles: unmatched.map(({ title }) => title).join(", ") }) }}
+        <p v-if="result.unmatched?.length" data-testid="unmatched">
+          {{ t("unmatched", { titles: result.unmatched.map(({ title }) => title).join(", ") }) }}
         </p>
       </div>
     </div>

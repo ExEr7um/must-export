@@ -1,10 +1,11 @@
 import { maxBy } from "es-toolkit"
 
-import type { ExportContext, Exporter } from "~/exporters/context"
+import type { Exporter } from "~/types/export"
 import type { LibraryTitle } from "~/types/library"
 
-import { getYear } from "~/exporters/context"
 import { toCsv } from "~/exporters/csv"
+import { toDay } from "~/utils/days"
+import getYear from "~/utils/getYear"
 
 const COLUMNS = [
   "Type",
@@ -46,21 +47,18 @@ function findLastEpisode(show: LibraryTitle) {
  * Creates an entry of the backup.
  *
  * @param title - Title of the library
- * @param resolveWatchedAt - Returns the date to export
  * @returns Entry with the date of every episode
  */
-function toBackupEntry(title: LibraryTitle, resolveWatchedAt: ExportContext["resolveWatchedAt"]) {
-  const toDate = (watchedAt?: string) => resolveWatchedAt(watchedAt) ?? UNKNOWN_DATE
-
+function toBackupEntry(title: LibraryTitle) {
   return {
     added_to_watchlist_at: title.addedAt,
-    last_watched_at: title.status === "want" ? undefined : toDate(title.watchedAt),
+    last_watched_at: title.status === "want" ? undefined : (title.watchedAt ?? UNKNOWN_DATE),
     seasons:
       title.type === "show"
         ? title.seasons.map(({ episodes, number }) => ({
             episodes: episodes.map((episode) => ({
               number: episode.number,
-              watched_at: toDate(episode.watchedAt),
+              watched_at: episode.watchedAt ?? UNKNOWN_DATE,
             })),
             number,
           }))
@@ -79,10 +77,9 @@ function toBackupEntry(title: LibraryTitle, resolveWatchedAt: ExportContext["res
  * Creates a row of the CSV.
  *
  * @param title - Title of the library
- * @param context - Helpers
  * @returns Values by column name
  */
-function toRow(title: LibraryTitle, context: ExportContext) {
+function toRow(title: LibraryTitle) {
   const lastEpisode = findLastEpisode(title)
 
   return {
@@ -92,7 +89,7 @@ function toRow(title: LibraryTitle, context: ExportContext) {
     Title: title.title,
     TMDB: title.tmdbId,
     Type: title.type === "movie" ? "movie" : "tv",
-    WatchedDate: context.toDay(context.resolveWatchedAt(title.watchedAt)),
+    WatchedDate: toDay(title.watchedAt),
     Watchlist: STATUSES[title.status].csv,
     Year: getYear(title),
   }
@@ -104,27 +101,23 @@ function toRow(title: LibraryTitle, context: ExportContext) {
  * and VIP: https://simkl.com/apps/import/json/. Its structure is the response of `/sync/all-items`:
  * https://api.simkl.org/api-reference/simkl/get-all-items
  *
- * @param context - Library and helpers
+ * All titles get into the files: Simkl searches by title too and shows what it did not find.
+ *
+ * @param library - Titles and the username
  * @returns The CSV and the backup
  */
-const exportToSimkl: Exporter = (context) => {
-  const { resolveWatchedAt, titles, username } = context
+const exportToSimkl: Exporter = (library) => {
+  const { titles, username } = library
   const toEntries = (type: LibraryTitle["type"]) =>
-    titles
-      .filter((title) => title.type === type)
-      .map((title) => toBackupEntry(title, resolveWatchedAt))
+    titles.filter((title) => title.type === type).map((title) => toBackupEntry(title))
 
   return {
     files: [
       ...toCsv(
+        { kind: "table", name: `${username}-simkl` },
         COLUMNS,
-        titles.map((title) => toRow(title, context)),
-      ).map((content) => ({
-        content,
-        contentType: "text/csv",
-        kind: "table" as const,
-        name: `${username}-simkl.csv`,
-      })),
+        titles.map((title) => toRow(title)),
+      ),
       {
         archivedAs: "SimklBackup.json",
         content: JSON.stringify({ movies: toEntries("movie"), shows: toEntries("show") }),
@@ -133,8 +126,6 @@ const exportToSimkl: Exporter = (context) => {
         name: `${username}-simkl.zip`,
       },
     ],
-    // Simkl searches by title too and shows what it did not find after the import
-    skipped: [],
   }
 }
 

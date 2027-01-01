@@ -1,8 +1,6 @@
-import type { Exporter } from "~/exporters/context"
-import type { ExportRequest, ExportTarget } from "~/types/export"
+import type { Exporter, ExportTarget, Library } from "~/types/export"
 
 import { exportToJson, exportToTable } from "~/exporters/backup"
-import { createExportContext } from "~/exporters/context"
 import exportToImdb from "~/exporters/imdb"
 import exportToLetterboxd from "~/exporters/letterboxd"
 import exportToRyot from "~/exporters/ryot"
@@ -25,9 +23,9 @@ const exporters: Record<ExportTarget, Exporter> = {
  * Turns a library into files for another service.
  *
  * @param target - Service to export to
- * @param request - Library and options
+ * @param library - Titles and the username
  * @returns Files and titles that did not get into them
  */
-export default function createExport(target: ExportTarget, request: ExportRequest) {
-  return exporters[target](createExportContext(request))
+export default function createExport(target: ExportTarget, library: Library) {
+  return exporters[target](library)
 }

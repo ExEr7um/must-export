@@ -2,16 +2,13 @@
 import type { ExportTarget } from "~/types/export"
 
 import createExport from "~/exporters/index"
-import { findBulkDays } from "~/utils/bulkDays"
+import { findBulkDays, omitDays } from "~/utils/days"
 
 const { t } = useI18n()
 const localePath = useLocalePath()
 const { name, url } = useSiteConfig()
 const { error, isLoading, isMatched, load, posters, profile, progress, reset, titles } =
   useLibrary()
-
-/** Dates in files without time are days in the time zone of the user */
-const { timeZone } = new Intl.DateTimeFormat().resolvedOptions()
 
 const form = useTemplateRef("form")
 const target = shallowRef<ExportTarget>("trakt")
@@ -44,14 +41,14 @@ async function returnToForm() {
 /** Copies keep all dates as they are */
 const isCopy = computed(() => target.value === "json" || target.value === "csv")
 
-const bulkDaysCount = computed(() => findBulkDays(titles.value ?? [], timeZone).size)
+const bulkDays = computed(() => findBulkDays(titles.value ?? []))
 
 const result = computed(() => {
   if (!titles.value || !profile.value) return
 
   return createExport(target.value, {
-    options: { isBulkOmitted: isBulkOmitted.value, timeZone },
-    titles: titles.value,
+    titles:
+      isBulkOmitted.value && !isCopy.value ? omitDays(titles.value, bulkDays.value) : titles.value,
     username: profile.value.username,
   })
 })
@@ -68,11 +65,11 @@ const result = computed(() => {
           <ExportTargets v-model="target" />
 
           <USwitch
-            v-if="bulkDaysCount > 0 && !isCopy"
+            v-if="bulkDays.size > 0 && !isCopy"
             v-model="isBulkOmitted"
             class="flex-row-reverse justify-between gap-4 rounded-3xl bg-elevated p-5 sm:p-6"
             data-testid="bulk"
-            :description="t('bulk.description', { count: bulkDaysCount }, bulkDaysCount)"
+            :description="t('bulk.description', { count: bulkDays.size }, bulkDays.size)"
             :label="t('bulk.label')"
             size="xl"
             :ui="{

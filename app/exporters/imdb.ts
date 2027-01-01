@@ -1,9 +1,11 @@
-import type { Exporter } from "~/exporters/context"
-import type { ExportFile } from "~/types/export"
+import { partition } from "es-toolkit"
+
+import type { Exporter } from "~/types/export"
 import type { LibraryTitle } from "~/types/library"
 
-import { getYear } from "~/exporters/context"
 import { toCsv } from "~/exporters/csv"
+import { toDay } from "~/utils/days"
+import getYear from "~/utils/getYear"
 
 const TITLE_COLUMNS = ["Title", "URL", "Title Type", "Year", "Release Date"] as const
 const RATINGS_COLUMNS = ["Const", "Your Rating", "Date Rated", ...TITLE_COLUMNS] as const
@@ -30,18 +32,18 @@ function toTitleCells(title: LibraryTitle) {
  * Creates CSV files with the columns of an IMDb export. IMDb itself has no import, but other
  * services read this format. It has no place for a watched title without a rating.
  *
- * @param context - Library and helpers
+ * @param library - Titles and the username
  * @returns Files with ratings and the watchlist
  */
-const exportToImdb: Exporter = (context) => {
-  const { resolveWatchedAt, titles, toDay, username } = context
-  const matched = titles.filter(({ imdbId }) => imdbId)
+const exportToImdb: Exporter = (library) => {
+  const { titles, username } = library
+  const [matched, unmatched] = partition(titles, ({ imdbId }) => imdbId !== undefined)
 
   const ratings = matched
     .filter(({ rating }) => rating)
     .map((title) => ({
       ...toTitleCells(title),
-      "Date Rated": toDay(resolveWatchedAt(title.watchedAt)),
+      "Date Rated": toDay(title.watchedAt),
       "Your Rating": title.rating,
     }))
 
@@ -54,26 +56,17 @@ const exportToImdb: Exporter = (context) => {
       Position: index + 1,
     }))
 
-  const toFiles = (kind: ExportFile["kind"], contents: string[]) =>
-    contents.map((content) => ({
-      content,
-      contentType: "text/csv",
-      kind,
-      name: `${username}-imdb-${kind}.csv`,
-    }))
-
   return {
     files: [
-      ...toFiles("ratings", toCsv(RATINGS_COLUMNS, ratings)),
-      ...toFiles("watchlist", toCsv(WATCHLIST_COLUMNS, watchlist)),
+      ...toCsv({ kind: "ratings", name: `${username}-imdb-ratings` }, RATINGS_COLUMNS, ratings),
+      ...toCsv(
+        { kind: "watchlist", name: `${username}-imdb-watchlist` },
+        WATCHLIST_COLUMNS,
+        watchlist,
+      ),
     ],
-    skipped: titles
-      .filter(({ imdbId, rating, status }) => !imdbId || (status !== "want" && !rating))
-      .map(({ id, imdbId, title }) => ({
-        id,
-        reason: imdbId ? "unsupported" : "unmatched",
-        title,
-      })),
+    unmatched,
+    unsupported: matched.filter(({ rating, status }) => status !== "want" && !rating),
   }
 }
 

@@ -1,22 +1,19 @@
 // @vitest-environment node
-import type { ExportOptions, ExportTarget } from "~/types/export"
+import type { ExportTarget } from "~/types/export"
 import type { LibraryTitle } from "~/types/library"
 
 import { MOVIE, SHOW, UNKNOWN_MOVIE, WANTED_MOVIE } from "#tests/constants"
 import createExport from "~/exporters/index"
+import { findBulkDays, omitDays } from "~/utils/days"
+
+vi.hoisted(() => {
+  process.env.TZ = "Europe/Moscow"
+})
 
 const LIBRARY = [MOVIE, WANTED_MOVIE, SHOW, UNKNOWN_MOVIE]
 
-const run = (
-  target: ExportTarget,
-  options: Partial<ExportOptions> = {},
-  titles: LibraryTitle[] = LIBRARY,
-) =>
-  createExport(target, {
-    options: { isBulkOmitted: false, timeZone: "UTC", ...options },
-    titles,
-    username: "user",
-  })
+const run = (target: ExportTarget, titles: LibraryTitle[] = LIBRARY) =>
+  createExport(target, { titles, username: "user" })
 
 const parse = (result: ReturnType<typeof run>) =>
   JSON.parse(result.files[0]!.content) as Record<string, unknown>[]
@@ -24,8 +21,7 @@ const parse = (result: ReturnType<typeof run>) =>
 /** Ten movies marked in one day */
 const BULK = Array.from({ length: 10 }, (_, index) => ({ ...MOVIE, id: index + 1 }))
 
-const getBulkDates = (isBulkOmitted: boolean) =>
-  parse(run("trakt", { isBulkOmitted }, [...BULK, SHOW])).map((entry) => entry.watched_at)
+const omitBulk = (titles: LibraryTitle[]) => omitDays(titles, findBulkDays(titles))
 
 describe("trakt", () => {
   test("keeps the date of every movie and episode", () => {
@@ -48,7 +44,7 @@ describe("trakt", () => {
   })
 
   test("exports ratings of seasons and shows", () => {
-    const entries = parse(run("trakt", {}, [{ ...SHOW, rating: 10 }]))
+    const entries = parse(run("trakt", [{ ...SHOW, rating: 10 }]))
 
     expect(entries).toContainEqual(
       expect.objectContaining({ rating: 9, season: { ids: { tmdb: 1031 }, number: 1 } }),
@@ -64,27 +60,26 @@ describe("trakt", () => {
   })
 
   test("reports titles Trakt cannot find", () => {
-    expect(run("trakt").skipped).toStrictEqual([
-      { id: 4, reason: "unmatched", title: "Unknown Movie" },
-    ])
+    expect(run("trakt").unmatched).toStrictEqual([UNKNOWN_MOVIE])
   })
 
   test("exports a movie without IDs when its year is known", () => {
     const movie = { ...UNKNOWN_MOVIE, releaseDate: "2020-01-01" }
 
-    expect(run("trakt", {}, [movie]).skipped).toStrictEqual([])
+    expect(run("trakt", [movie]).unmatched).toStrictEqual([])
   })
 
-  test("replaces dates of bulk marks only when asked", () => {
-    expect(getBulkDates(false)).not.toContain("unknown")
-    expect(getBulkDates(true).filter((date) => date === "unknown")).toHaveLength(10)
-    expect(getBulkDates(true)).toContain("2024-01-01T10:00:00.000Z")
+  test("replaces dates of bulk marks", () => {
+    const dates = parse(run("trakt", omitBulk([...BULK, SHOW]))).map((entry) => entry.watched_at)
+
+    expect(dates.filter((date) => date === "unknown")).toHaveLength(10)
+    expect(dates).toContain("2024-01-01T10:00:00.000Z")
   })
 })
 
 describe("letterboxd", () => {
   test("creates files for watched movies and the watchlist", () => {
-    const { files, skipped } = run("letterboxd")
+    const { files, unsupported } = run("letterboxd")
 
     expect(files.map(({ name }) => name)).toStrictEqual([
       "user-letterboxd-watched.csv",
@@ -92,23 +87,17 @@ describe("letterboxd", () => {
     ])
     expect(files[0]!.content).toBe(
       `tmdbID,imdbID,Title,Year,Rating10,WatchedDate,Review
-101,tt0000001,First Movie,2001,8,2024-03-01,"Good, ""very"" good"
+101,tt0000001,First Movie,2001,8,2024-03-02,"Good, ""very"" good"
 ,,Unknown Movie,,,2024-05-01,
 `,
     )
     expect(files[1]!.content).toContain("102,tt0000002,Second Movie,2002")
-    expect(skipped).toStrictEqual([{ id: 3, reason: "unsupported", title: "First Show" }])
-  })
-
-  test("writes the day in the time zone of the user", () => {
-    const { files } = run("letterboxd", { timeZone: "Europe/Moscow" })
-
-    expect(files[0]!.content).toContain("2024-03-02")
+    expect(unsupported).toStrictEqual([SHOW])
   })
 
   test("splits files bigger than 1 MB", () => {
     const review = "a".repeat(600_000)
-    const { files } = run("letterboxd", {}, [
+    const { files } = run("letterboxd", [
       { ...MOVIE, review },
       { ...MOVIE, review },
     ])
@@ -123,30 +112,28 @@ describe("letterboxd", () => {
 
 describe("imdb", () => {
   test("creates files with ratings and the watchlist", () => {
-    const { files, skipped } = run("imdb")
+    const { files, unmatched, unsupported } = run("imdb")
 
-    expect(files[0]!.content).toContain("tt0000001,8,2024-03-01,First Movie")
+    expect(files[0]!.content).toContain("tt0000001,8,2024-03-02,First Movie")
     expect(files[1]!.content).toContain("1,tt0000002,2024-04-01,2024-04-01,Second Movie")
-    expect(skipped.map(({ id, reason }) => [id, reason])).toStrictEqual([
-      [3, "unsupported"],
-      [4, "unmatched"],
-    ])
+    expect(unsupported).toStrictEqual([SHOW])
+    expect(unmatched).toStrictEqual([UNKNOWN_MOVIE])
   })
 })
 
 describe("simkl", () => {
   test("creates a CSV with the last episode of every show", () => {
-    const { files, skipped } = run("simkl")
+    const { files, unmatched } = run("simkl")
 
     expect(files[0]!.content).toBe(
       `Type,Title,Year,TMDB,IMDB_ID,Watchlist,LastEpWatched,WatchedDate,Rating
-movie,First Movie,2001,101,tt0000001,completed,,2024-03-01,8
+movie,First Movie,2001,101,tt0000001,completed,,2024-03-02,8
 movie,Second Movie,2002,102,tt0000002,plan to watch,,,
 tv,First Show,2003,103,tt0000003,watching,s1e2,2024-01-05,
 movie,Unknown Movie,,,,completed,,2024-05-01,
 `,
     )
-    expect(skipped).toStrictEqual([])
+    expect(unmatched).toBeUndefined()
   })
 
   test("creates a backup with the date of every episode", () => {
@@ -178,7 +165,7 @@ movie,Unknown Movie,,,,completed,,2024-05-01,
   })
 
   test("writes unknown dates the way Simkl does", () => {
-    const { files } = run("simkl", { isBulkOmitted: true }, BULK)
+    const { files } = run("simkl", omitBulk(BULK))
 
     expect(files[0]!.content).toContain("completed,,,8")
     expect(files[1]!.content).toContain('"last_watched_at":"1970-01-01T00:00:01Z"')
@@ -187,7 +174,7 @@ movie,Unknown Movie,,,,completed,,2024-05-01,
 
 describe("yamtrack", () => {
   test("has a row for every title, season and episode", () => {
-    const { files, skipped } = run("yamtrack")
+    const { files, unmatched } = run("yamtrack")
 
     expect(files[0]!.content).toBe(
       `media_id,source,media_type,title,image,season_number,episode_number,score,progress,status,start_date,end_date,notes,progressed_at
@@ -199,7 +186,7 @@ describe("yamtrack", () => {
 103,tmdb,episode,First Show,,1,2,,,,,2024-01-05T10:00:00.000Z,,
 `,
     )
-    expect(skipped).toStrictEqual([{ id: 4, reason: "unmatched", title: "Unknown Movie" }])
+    expect(unmatched).toStrictEqual([UNKNOWN_MOVIE])
   })
 })
 
@@ -256,11 +243,11 @@ describe("ryot", () => {
         title: "First Show",
       },
     ])
-    expect(result.skipped).toStrictEqual([{ id: 4, reason: "unmatched", title: "Unknown Movie" }])
+    expect(result.unmatched).toStrictEqual([UNKNOWN_MOVIE])
   })
 
   test("marks dates of bulk marks as unknown", () => {
-    const { content } = run("ryot", { isBulkOmitted: true }, BULK).files[0]!
+    const { content } = run("ryot", omitBulk(BULK)).files[0]!
 
     expect(content.match(/"dateUnknown": true/g)).toHaveLength(10)
   })
@@ -272,7 +259,7 @@ describe("copies", () => {
   })
 
   test("has a row for every title, season and episode in CSV", () => {
-    const { files } = run("csv", { isBulkOmitted: true })
+    const { files } = run("csv")
     const rows = files[0]!.content.trim().split("\n")
 
     // Header, 4 titles, a season and 2 episodes
@@ -289,14 +276,12 @@ describe("dropped shows", () => {
   ] satisfies LibraryTitle[]
 
   test("keep episodes and get their own status", () => {
-    expect(parse(run("trakt", {}, dropped)).filter(({ type }) => type === "episode")).toHaveLength(
-      2,
-    )
-    expect(JSON.parse(run("simkl", {}, dropped).files[1]!.content)).toMatchObject({
+    expect(parse(run("trakt", dropped)).filter(({ type }) => type === "episode")).toHaveLength(2)
+    expect(JSON.parse(run("simkl", dropped).files[1]!.content)).toMatchObject({
       shows: [{ last_watched_at: SHOW.watchedAt, status: "dropped" }],
     })
-    expect(run("yamtrack", {}, dropped).files[0]!.content).toContain("First Show,,,,,,Dropped,")
-    expect(parse(run("ryot", {}, dropped))[0]!.events).toContainEqual({
+    expect(run("yamtrack", dropped).files[0]!.content).toContain("First Show,,,,,,Dropped,")
+    expect(parse(run("ryot", dropped))[0]!.events).toContainEqual({
       eventSchemaSlug: "dropped",
       occurredAt: "2024-02-01T10:00:00.000Z",
       properties: {},

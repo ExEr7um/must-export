@@ -1,11 +1,9 @@
 import { partition } from "es-toolkit"
 
-import type { ExportContext, Exporter } from "~/exporters/context"
+import type { Exporter } from "~/types/export"
 import type { LibraryTitle } from "~/types/library"
 
-import { getYear } from "~/exporters/context"
-
-type ResolveWatchedAt = ExportContext["resolveWatchedAt"]
+import getYear from "~/utils/getYear"
 
 /**
  * Checks whether Trakt will find a title. It searches for movies by title and year on its own, but
@@ -40,17 +38,14 @@ function toMedia(title: LibraryTitle) {
  * Creates an entry for a watched movie.
  *
  * @param movie - Watched movie
- * @param resolveWatchedAt - Returns the date to export
  * @returns Entry with the date and the rating
  */
-function toMovieEntry(movie: LibraryTitle, resolveWatchedAt: ResolveWatchedAt) {
-  const watchedAt = resolveWatchedAt(movie.watchedAt)
-
+function toMovieEntry(movie: LibraryTitle) {
   return {
     ...toMedia(movie),
-    rated_at: movie.rating ? watchedAt : undefined,
+    rated_at: movie.rating ? movie.watchedAt : undefined,
     rating: movie.rating,
-    watched_at: watchedAt ?? "unknown",
+    watched_at: movie.watchedAt ?? "unknown",
   }
 }
 
@@ -58,14 +53,13 @@ function toMovieEntry(movie: LibraryTitle, resolveWatchedAt: ResolveWatchedAt) {
  * Creates entries for a watched show.
  *
  * @param show - Show with watched episodes
- * @param resolveWatchedAt - Returns the date to export
  * @returns An entry for every episode and for every rating of the show and its seasons
  */
-function toShowEntries(show: LibraryTitle, resolveWatchedAt: ResolveWatchedAt) {
+function toShowEntries(show: LibraryTitle) {
   const media = toMedia(show)
 
   const showRating = show.rating
-    ? [{ ...media, rated_at: resolveWatchedAt(show.watchedAt), rating: show.rating }]
+    ? [{ ...media, rated_at: show.watchedAt, rating: show.rating }]
     : []
 
   // With numbers of the season and the episode Trakt reads IDs as IDs of the show
@@ -75,14 +69,14 @@ function toShowEntries(show: LibraryTitle, resolveWatchedAt: ResolveWatchedAt) {
       episode: episode.number,
       season: season.number,
       type: "episode",
-      watched_at: resolveWatchedAt(episode.watchedAt) ?? "unknown",
+      watched_at: episode.watchedAt ?? "unknown",
     })),
   )
 
   const seasonRatings = show.seasons
     .filter(({ rating, tmdbId }) => rating && tmdbId)
     .map((season) => ({
-      rated_at: resolveWatchedAt(season.watchedAt),
+      rated_at: season.watchedAt,
       rating: season.rating,
       season: { ids: { tmdb: season.tmdbId }, number: season.number },
       show: {
@@ -100,18 +94,16 @@ function toShowEntries(show: LibraryTitle, resolveWatchedAt: ResolveWatchedAt) {
  * Creates a file for the JSON import of Trakt. The format is defined by the parser of Trakt itself:
  * https://github.com/trakt/trakt-web/blob/main/projects/client/src/lib/sections/settings/import/parsers/TraktJsonParser.ts
  *
- * @param context - Library and helpers
+ * @param library - Titles and the username
  * @returns One JSON file
  */
-const exportToTrakt: Exporter = (context) => {
-  const { resolveWatchedAt, titles, username } = context
+const exportToTrakt: Exporter = (library) => {
+  const { titles, username } = library
   const [exported, unmatched] = partition(titles, (title) => isFindable(title))
   const entries = exported.flatMap<object>((title) => {
     if (title.status === "want") return { ...toMedia(title), watchlisted_at: title.addedAt }
 
-    return title.type === "movie"
-      ? toMovieEntry(title, resolveWatchedAt)
-      : toShowEntries(title, resolveWatchedAt)
+    return title.type === "movie" ? toMovieEntry(title) : toShowEntries(title)
   })
 
   return {
@@ -123,7 +115,7 @@ const exportToTrakt: Exporter = (context) => {
         name: `${username}-trakt.json`,
       },
     ],
-    skipped: unmatched.map(({ id, title }) => ({ id, reason: "unmatched", title })),
+    unmatched,
   }
 }
 

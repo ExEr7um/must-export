@@ -1,4 +1,4 @@
-import type { Exporter } from "~/exporters/context"
+import type { Exporter } from "~/types/export"
 
 import { toCsv } from "~/exporters/csv"
 
@@ -28,33 +28,29 @@ const COLUMNS = [
 /**
  * Creates a full copy of the library with everything Must stores.
  *
- * @param context - Library
+ * @param library - Titles and the username
  * @returns One JSON file
  */
-export const exportToJson: Exporter = (context) => ({
+export const exportToJson: Exporter = (library) => ({
   files: [
     {
-      content: JSON.stringify(
-        { source: "mustapp.com", titles: context.titles, username: context.username, version: 1 },
-        undefined,
-        2,
-      ),
+      content: JSON.stringify({ source: "mustapp.com", ...library, version: 1 }, undefined, 2),
       contentType: "application/json",
       kind: "library",
-      name: `${context.username}-must.json`,
+      name: `${library.username}-must.json`,
     },
   ],
-  skipped: [],
 })
 
 /**
  * Creates the same copy as a table with a row for every movie, show, season and episode.
  *
- * @param context - Library
+ * @param library - Titles and the username
  * @returns One CSV file
  */
-export const exportToTable: Exporter = (context) => {
-  const rows = context.titles.flatMap((title) => {
+export const exportToTable: Exporter = (library) => {
+  const { titles, username } = library
+  const rows = titles.flatMap((title) => {
     const common = {
       imdb_id: title.imdbId,
       release_date: title.releaseDate,
@@ -98,13 +94,7 @@ export const exportToTable: Exporter = (context) => {
     ]
   })
 
-  return {
-    files: toCsv(COLUMNS, rows).map((content) => ({
-      content: BYTE_ORDER_MARK + content,
-      contentType: "text/csv",
-      kind: "library",
-      name: `${context.username}-must.csv`,
-    })),
-    skipped: [],
-  }
+  const files = toCsv({ kind: "library", name: `${username}-must` }, COLUMNS, rows)
+
+  return { files: files.map((file) => ({ ...file, content: BYTE_ORDER_MARK + file.content })) }
 }

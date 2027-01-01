@@ -15,5 +15,5 @@ description: Rules for tests of Must Export with Vitest — where specs live, en
 
 ## What to check
 
-- For an exporter: what exactly gets into the file, what gets into `skipped`, and that no date is lost.
+- For an exporter: what exactly gets into the file, what gets into `unmatched` and `unsupported`, and that no date is lost.
 - For a screen: transitions between states (loading → error → retry) and what is visible at each step.
