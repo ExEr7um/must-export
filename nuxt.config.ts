@@ -56,14 +56,8 @@ export default defineNuxtConfig({
   imports: {
     presets: [
       builtinPresets.vitest,
-      {
-        from: "@nuxt/test-utils/runtime",
-        imports: ["mockNuxtImport", "mountSuspended", "registerEndpoint"],
-      },
-      {
-        from: "@vue/test-utils",
-        imports: ["flushPromises", "mount", "shallowMount", { name: "VueWrapper", type: true }],
-      },
+      { from: "@nuxt/test-utils/runtime", imports: ["mountSuspended", "registerEndpoint"] },
+      { from: "@vue/test-utils", imports: ["flushPromises", { name: "VueWrapper", type: true }] },
     ],
   },
   nitro: {
