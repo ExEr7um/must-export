@@ -13,7 +13,7 @@ const devModules = [...modules, "@nuxt/a11y", "@nuxt/hints"]
 const testModules = [...modules, "@nuxt/test-utils/module"]
 
 /** Public address of the site, for links in search results */
-const url = "https://must-export.exer7um.workers.dev"
+const url = "https://must.exer7um.com"
 
 export default defineNuxtConfig({
   $development: { modules: devModules },

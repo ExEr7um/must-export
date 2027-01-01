@@ -2,7 +2,7 @@
 
 Export your [Must](https://mustapp.com) history to other trackers without losing dates. Paste a link to a public profile or its username, choose a service and download the files.
 
-**[Open Must Export](https://must-export.exer7um.workers.dev)**
+**[Open Must Export](https://must.exer7um.com)**
 
 ![The start page of Must Export](.github/preview.jpg)
 
@@ -50,7 +50,7 @@ bun run dev
 The app runs on Cloudflare Workers with a D1 database. The free plan is enough.
 
 ```bash
-bunx wrangler d1 create must-export # put `database_id` into wrangler.jsonc
+bunx wrangler d1 create must-export # put `database_id` and your domain into wrangler.jsonc
 bun run build
 bun run deploy
 bunx wrangler secret put NUXT_TMDB_TOKEN --config .output/server/wrangler.json
