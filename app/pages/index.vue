@@ -13,6 +13,7 @@ const { error, isLoading, isMatched, load, posters, profile, progress, reset, ti
 /** Dates in files without time are days in the time zone of the user */
 const { timeZone } = new Intl.DateTimeFormat().resolvedOptions()
 
+const form = useTemplateRef("form")
 const target = shallowRef<ExportTarget>("trakt")
 const isBulkOmitted = shallowRef(false)
 
@@ -32,6 +33,13 @@ useHead({
     },
   ],
 })
+
+/** Returns to the form. The button with the focus disappears, so the field gets it */
+async function returnToForm() {
+  reset()
+  await nextTick()
+  form.value?.focus()
+}
 
 /** Copies keep all dates as they are */
 const isCopy = computed(() => target.value === "json" || target.value === "csv")
@@ -53,7 +61,7 @@ const result = computed(() => {
   <ThePage :is-full-screen="!result" :posters :progress="isLoading ? progress : 1">
     <!-- Library -->
     <main v-if="titles && profile && result" class="grow space-y-10 py-8 sm:space-y-12 sm:py-10">
-      <ProfileSummary :profile :titles @reset="reset" />
+      <ProfileSummary :profile :titles @reset="returnToForm" />
 
       <div class="grid items-start gap-6 lg:grid-cols-[1fr_23rem] lg:gap-8">
         <div class="space-y-3">
@@ -102,7 +110,6 @@ const result = computed(() => {
           icon="i-lucide-circle-alert"
           role="alert"
           :title="t('unmatched.title')"
-          :ui="{ root: 'rounded-3xl p-5' }"
           variant="soft"
         />
       </div>
@@ -126,7 +133,7 @@ const result = computed(() => {
             </p>
           </div>
 
-          <ProfileForm :is-loading @submit="load" />
+          <ProfileForm ref="form" :is-loading @submit="load" />
 
           <UAlert
             v-if="error"
@@ -148,7 +155,6 @@ const result = computed(() => {
             icon="i-lucide-circle-alert"
             role="alert"
             :title="t(`errors.${error}.title`)"
-            :ui="{ root: 'rounded-3xl p-5' }"
             variant="soft"
           />
         </template>
@@ -166,6 +172,9 @@ en:
     label: Export bulk marks without a date
   description: Movies, series and ratings move to Trakt, Letterboxd and other services in a minute.
   errors:
+    empty:
+      description: There are no movies and series in it, so there is nothing to export.
+      title: The profile is empty
     failed:
       check: Check whether Must is working
       description: Must did not respond. Load the profile again.
@@ -191,6 +200,9 @@ ru:
     label: Экспортировать массовые отметки без даты
   description: Перенесите фильмы, сериалы и оценки в Trakt, Letterboxd и другие сервисы за минуту.
   errors:
+    empty:
+      description: В нем нет фильмов и сериалов, поэтому экспортировать нечего.
+      title: Профиль пуст
     failed:
       check: Проверить, работает ли Must
       description: Must не ответил. Загрузите профиль еще раз.

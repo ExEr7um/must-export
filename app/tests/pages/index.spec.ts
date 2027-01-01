@@ -41,7 +41,7 @@ describe("main page", () => {
     vi.resetAllMocks()
     fetchProfile.mockResolvedValue(PROFILE)
     loadLibrary.mockResolvedValue({ isMatched: true, titles: [MOVIE, SHOW] })
-    wrapper = await mountSuspended(Index)
+    wrapper = await mountSuspended(Index, { attachTo: document.body })
   })
 
   afterEach(() => wrapper.unmount())
@@ -71,6 +71,14 @@ describe("main page", () => {
       "Download Watched",
     ])
     expect(wrapper.find("[data-testid=unsupported]").text()).toContain("left out: 1")
+  })
+
+  test("returns to the field from a library", async () => {
+    await submit("user")
+    await wrapper.find("[data-testid=reset]").trigger("click")
+    await flushPromises()
+
+    expect(document.activeElement).toBe(wrapper.find("[data-testid=link]").element)
   })
 
   test("offers to omit dates only when there are bulk marks", async () => {
@@ -108,6 +116,21 @@ describe("main page", () => {
     await submit("user")
 
     expect(wrapper.find("[data-testid=error]").text()).toContain("There is no such profile")
+  })
+
+  test("does not call a profile missing because of its titles", async () => {
+    loadLibrary.mockRejectedValue(Object.assign(new FetchError("Error"), { status: 404 }))
+    await submit("user")
+
+    expect(wrapper.find("[data-testid=error]").text()).toContain("The profile did not load")
+  })
+
+  test("explains that the profile is empty", async () => {
+    fetchProfile.mockResolvedValue({ ...PROFILE, lists: { shows: [], want: [], watched: [] } })
+    await submit("user")
+
+    expect(wrapper.find("[data-testid=error]").text()).toContain("The profile is empty")
+    expect(loadLibrary).not.toHaveBeenCalled()
   })
 
   test("explains that the profile is private", async () => {

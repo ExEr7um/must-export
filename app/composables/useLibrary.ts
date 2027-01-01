@@ -6,7 +6,7 @@ import loadLibrary from "~/utils/loadLibrary"
 import { fetchProfile } from "~/utils/must"
 
 /** Why the library is not available */
-export type LibraryError = "failed" | "notFound" | "private"
+export type LibraryError = "empty" | "failed" | "notFound" | "private"
 
 /** How many posters are on the wall */
 const MAX_POSTERS = 78
@@ -55,6 +55,11 @@ export default function () {
         return
       }
 
+      if (Object.values(profile.value.lists).every((ids) => ids.length === 0)) {
+        error.value = "empty"
+        return
+      }
+
       const library = await loadLibrary(
         profile.value,
         (share) => {
@@ -68,8 +73,10 @@ export default function () {
       isMatched.value = library.isMatched
       titles.value = library.titles
     } catch (loadError) {
-      error.value =
-        loadError instanceof FetchError && loadError.status === 404 ? "notFound" : "failed"
+      // A single title can be missing in Must too, this does not mean that there is no profile
+      const isNotFound =
+        !profile.value && loadError instanceof FetchError && loadError.status === 404
+      error.value = isNotFound ? "notFound" : "failed"
     } finally {
       isLoading.value = false
     }

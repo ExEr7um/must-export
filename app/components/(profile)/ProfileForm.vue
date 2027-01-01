@@ -15,7 +15,13 @@ const emit = defineEmits<{
 
 const { t } = useI18n()
 
+const input = useTemplateRef("input")
 const state = reactive({ link: "" })
+
+/** Puts the cursor in the field */
+function focus() {
+  input.value?.inputRef?.focus()
+}
 
 /**
  * Checks that the field has a username.
@@ -25,6 +31,8 @@ const state = reactive({ link: "" })
 function validate(): FormError[] {
   return parseUsername(state.link) ? [] : [{ message: t("invalid"), name: "link" }]
 }
+
+defineExpose({ focus })
 </script>
 
 <template>
@@ -34,17 +42,18 @@ function validate(): FormError[] {
         class="flex flex-col gap-3 transition sm:flex-row sm:gap-2 sm:rounded-full sm:bg-elevated sm:p-2 sm:focus-within:ring-2 sm:focus-within:ring-primary"
       >
         <UInput
+          ref="input"
           v-model="state.link"
           :aria-label="t('label')"
           autocapitalize="off"
           autocomplete="off"
           class="grow"
           data-testid="link"
-          :disabled="isLoading"
           :placeholder="t('label')"
+          :readonly="isLoading"
           :spellcheck="false"
           :ui="{
-            base: 'h-14 rounded-full px-6 text-lg max-sm:bg-elevated max-sm:focus:bg-accented',
+            base: 'h-14 rounded-full px-6 text-lg max-sm:bg-elevated max-sm:focus:bg-accented md:text-lg',
           }"
           variant="none"
         />
