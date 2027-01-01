@@ -5,11 +5,6 @@ import type { Profile, Season, Title } from "~/types/library"
 
 import { MUST_MAX_IDS, mustFetch } from "#shared/utils/must"
 
-interface MustProductDetails {
-  episode: null | { number: number }
-  show: null | { seasons: MustSeason[] }
-}
-
 interface MustProfile {
   id: number
   is_private: boolean
@@ -23,6 +18,10 @@ interface MustSeason {
   episodes: number[]
   number: number
   season_id: number
+}
+
+interface MustShow {
+  show: null | { seasons: MustSeason[] }
 }
 
 interface MustUserProduct {
@@ -110,7 +109,13 @@ export async function fetchWatchedSeasons(
   userId: number,
   ids: number[],
 ): Promise<[id: number, seasons: Season[]][]> {
-  const shows = await Promise.all(ids.map(async (id) => ({ id, seasons: await fetchSeasons(id) })))
+  const shows = await Promise.all(
+    ids.map(async (id) => {
+      const { show } = await mustFetch<MustShow>(`/products/${id}`)
+
+      return { id, seasons: show?.seasons ?? [] }
+    }),
+  )
 
   const seasonMarks = await fetchUserProducts(
     userId,
@@ -135,28 +140,38 @@ export async function fetchWatchedSeasons(
 
   const episodeMarksById = keyBy(episodeMarks, ({ product }) => product.id)
 
-  return watchedShows.map(({ id, seasons }) => [
-    id,
-    seasons.map(({ episodes, firstEpisodeNumber, info, number, season_id: seasonId }) => ({
-      episodes: episodes.flatMap((episodeId, index) => {
-        const episode = episodeMarksById[episodeId]
+  return Promise.all(
+    watchedShows.map(async ({ id, seasons }): Promise<[number, Season[]]> => [
+      id,
+      await Promise.all(
+        seasons.map(async ({ episodes, info, number, season_id: seasonId }) => {
+          const watchedEpisodes = episodes.flatMap((episodeId) => {
+            const mark = episodeMarksById[episodeId]
 
-        if (episode?.user_product_info.status !== "watched") return []
+            return mark?.user_product_info.status === "watched" ? mark : []
+          })
 
-        return {
-          number: firstEpisodeNumber + index,
-          title: episode.product.title,
-          watchedAt: getEpisodeDate(episode.user_product_info.modified_at, info.modified_at),
-        }
-      }),
-      id: seasonId,
-      number,
-      rating: info.rate ?? undefined,
-      review: info.review?.body,
-      status: info.status === "watched" ? "watched" : "watching",
-      watchedAt: toDateTime(info.modified_at),
-    })),
-  ])
+          const numbers = await fetchEpisodeNumbers(
+            watchedEpisodes.map(({ product }) => product.id),
+          )
+
+          return {
+            episodes: watchedEpisodes.map(({ product, user_product_info: episodeInfo }, index) => ({
+              number: numbers[index]!,
+              title: product.title,
+              watchedAt: getEpisodeDate(episodeInfo.modified_at, info.modified_at),
+            })),
+            id: seasonId,
+            number,
+            rating: info.rate ?? undefined,
+            review: info.review?.body,
+            status: info.status === "watched" ? "watched" : "watching",
+            watchedAt: toDateTime(info.modified_at),
+          }
+        }),
+      ),
+    ]),
+  )
 }
 
 /**
@@ -177,34 +192,35 @@ async function fetchDroppedShows(userId: number) {
 }
 
 /**
- * Loads seasons of a show with the number of the first episode in each.
+ * Loads the number of an episode in its season.
  *
- * Some shows, mostly anime, count episodes through all seasons: season 2 of Naruto starts with
- * episode 53. Must returns only IDs of episodes, so the first episode of the second season is
- * requested to find out which way the show is numbered.
- *
- * @param showId - ID of the show
- * @returns All seasons of the show
+ * @param id - ID of the episode
+ * @returns Number
  */
-async function fetchSeasons(showId: number) {
-  const { show } = await mustFetch<MustProductDetails>(`/products/${showId}`)
-  const seasons = (show?.seasons ?? []).filter(({ episodes }) => episodes.length > 0)
-  // Specials are season 0 and have their own numbers
-  const secondSeason = seasons.filter(({ number }) => number > 0)[1]
-  const secondSeasonStart =
-    secondSeason && (await mustFetch<MustProductDetails>(`/products/${secondSeason.episodes[0]}`))
-  const isNumberedThrough = secondSeasonStart ? secondSeasonStart.episode?.number !== 1 : false
+async function fetchEpisodeNumber(id: number) {
+  const { episode } = await mustFetch<{ episode: { number: number } }>(`/products/${id}`)
 
-  let nextNumber = 1
+  return episode.number
+}
 
-  return seasons.map((season) => {
-    if (!isNumberedThrough || season.number === 0) return { ...season, firstEpisodeNumber: 1 }
+/**
+ * Loads numbers of episodes. Must returns them only one by one, so as few as possible are requested.
+ * They are not positions in the season: some anime count episodes through all seasons, and some
+ * seasons have gaps, for example after a double episode.
+ *
+ * @param ids - IDs of episodes of one season, in order
+ * @returns Numbers in the same order
+ */
+async function fetchEpisodeNumbers(ids: number[]) {
+  if (ids.length === 0) return []
 
-    const firstEpisodeNumber = nextNumber
-    nextNumber += season.episodes.length
+  const lastNumber = await fetchEpisodeNumber(ids.at(-1)!)
+  // Most seasons are watched from the first episode without gaps
+  const firstNumber = lastNumber === ids.length ? 1 : await fetchEpisodeNumber(ids[0]!)
 
-    return { ...season, firstEpisodeNumber }
-  })
+  return lastNumber - firstNumber + 1 === ids.length
+    ? ids.map((_, index) => firstNumber + index)
+    : Promise.all(ids.map((id) => fetchEpisodeNumber(id)))
 }
 
 /**

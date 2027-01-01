@@ -11,35 +11,37 @@ const mark = (id: number, extra: object = {}) => ({
   user_product_info: { modified_at: "2024-01-01T10:00:00.123456Z", status: "watched", ...extra },
 })
 
-/** Mark of the second season with one watched episode */
-const SEASON_MARK = mark(12, { rate: 7, user_season_info: { episodes_watched: 1 } })
-
 /**
- * Answers like Must for a show with two seasons, two episodes each.
+ * Answers like Must for a show with one season, where the first episode is not watched.
  *
- * @param secondSeasonStart - Number of the first episode of the second season
- * @param episodeMark - Mark of the last episode
+ * @param numbers - Numbers of its episodes
+ * @param episodeDate - Date of every watched episode
  */
-function mockShow(secondSeasonStart: number, episodeMark = mark(202)) {
+function mockShow(numbers: number[], episodeDate = "2024-01-01T10:00:00.123456Z") {
+  const episodes = numbers.map((_, index) => 101 + index)
+
   mustFetch.mockImplementation((url) => {
     if (url === "/products/1") {
       return {
         show: {
           seasons: [
-            { episodes: [101, 102], number: 1, season_id: 11 },
-            { episodes: [201, 202], number: 2, season_id: 12 },
+            { episodes: [91], number: 0, season_id: 10 },
+            { episodes, number: 1, season_id: 11 },
           ],
         },
       }
     }
 
-    if (url === "/products/201") return { episode: { number: secondSeasonStart } }
+    if (url.startsWith("/products/")) {
+      return { episode: { number: numbers[episodes.indexOf(Number(url.split("/").at(-1)))] } }
+    }
 
     return [
-      mark(11, { user_season_info: { episodes_watched: 0 } }),
-      SEASON_MARK,
-      mark(201, { status: undefined }),
-      episodeMark,
+      mark(10, { user_season_info: { episodes_watched: 0 } }),
+      mark(11, { rate: 7, user_season_info: { episodes_watched: 1 } }),
+      ...episodes.map((id, index) =>
+        mark(id, index === 0 ? { status: undefined } : { modified_at: episodeDate }),
+      ),
     ]
   })
 }
@@ -80,15 +82,15 @@ describe("fetchTitles", () => {
 
 describe("fetchWatchedSeasons", () => {
   test("returns only watched seasons and episodes with dates", async () => {
-    mockShow(1)
+    mockShow([1, 2])
 
     await expect(fetchWatchedSeasons(5, [1])).resolves.toMatchObject([
       [
         1,
         [
           {
-            episodes: [{ number: 2, title: "Title 202", watchedAt: "2024-01-01T10:00:00.123Z" }],
-            number: 2,
+            episodes: [{ number: 2, title: "Title 102", watchedAt: "2024-01-01T10:00:00.123Z" }],
+            number: 1,
             rating: 7,
           },
         ],
@@ -96,16 +98,19 @@ describe("fetchWatchedSeasons", () => {
     ])
   })
 
-  test("keeps numbers of shows that count episodes through all seasons", async () => {
-    mockShow(3)
+  test.each([
+    { name: "continue from the previous season", numbers: [53, 54, 55] },
+    { name: "have a gap", numbers: [1, 3, 4, 6] },
+  ])("keeps numbers of episodes that $name", async ({ numbers }) => {
+    mockShow(numbers)
 
-    await expect(fetchWatchedSeasons(5, [1])).resolves.toMatchObject([
-      [1, [{ episodes: [{ number: 4 }] }]],
-    ])
+    const [show] = await fetchWatchedSeasons(5, [1])
+
+    expect(show?.[1][0]?.episodes.map(({ number }) => number)).toStrictEqual(numbers.slice(1))
   })
 
   test("does not date an episode later than its season", async () => {
-    mockShow(1, mark(202, { modified_at: "2024-04-02T18:15:19.413Z" }))
+    mockShow([1, 2], "2024-04-02T18:15:19.413Z")
 
     await expect(fetchWatchedSeasons(5, [1])).resolves.toMatchObject([
       [1, [{ episodes: [{ watchedAt: "2024-01-01T10:00:00.123Z" }] }]],
