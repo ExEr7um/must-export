@@ -1,10 +1,10 @@
 // @vitest-environment node
 import { describe, expect, test, vi } from "vitest"
-import { pickSearchResult } from "~~/server/utils/tmdb"
+import { findTmdbMatch, pickSearchResult } from "~~/server/utils/tmdb"
 
 import type { MustProduct } from "#shared/utils/must"
 
-vi.mock("nuxt/server", () => ({ useRuntimeConfig: vi.fn<() => object>() }))
+vi.mock("nuxt/server", () => ({ useRuntimeConfig: () => ({}) }))
 
 const PRODUCT = {
   id: 1,
@@ -43,5 +43,19 @@ describe("pickSearchResult", () => {
 
   test("does not guess", () => {
     expect(pickSearchResult(PRODUCT, [result(1, { title: "Movie" })])).toBeUndefined()
+  })
+})
+
+describe("findTmdbMatch", () => {
+  test("does not find a title deleted from TMDB", async () => {
+    vi.stubGlobal("fetch", (url: string) =>
+      Promise.resolve(
+        url.includes("/search/")
+          ? Response.json({ results: [result(1, { release_date: "2001-05-04" })] })
+          : Response.json({}, { status: 404 }),
+      ),
+    )
+
+    await expect(findTmdbMatch(PRODUCT)).resolves.toBeUndefined()
   })
 })

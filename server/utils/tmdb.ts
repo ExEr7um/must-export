@@ -1,5 +1,6 @@
+import { attemptAsync } from "es-toolkit"
 import { useRuntimeConfig } from "nuxt/server"
-import { ofetch } from "ofetch"
+import { FetchError, ofetch } from "ofetch"
 
 import type { Match } from "#shared/schemas/match"
 import type { MustProduct } from "#shared/utils/must"
@@ -52,9 +53,15 @@ export async function findTmdbMatch(product: MustProduct): Promise<Match | undef
 
   if (!result) return undefined
 
-  const details = await tmdbFetch<TmdbDetails>(`/${type}/${result.id}`, {
-    query: { append_to_response: "external_ids" },
-  })
+  const [error, details] = await attemptAsync(() =>
+    tmdbFetch<TmdbDetails>(`/${type}/${result.id}`, {
+      query: { append_to_response: "external_ids" },
+    }),
+  )
+
+  // The search can still return a title that is already deleted
+  if (error instanceof FetchError && error.status === 404) return undefined
+  if (!details) throw error
 
   return {
     id: product.id,
