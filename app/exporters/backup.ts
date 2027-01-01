@@ -17,6 +17,7 @@ const COLUMNS = [
   "added_at",
   "dropped_at",
   "rating",
+  "disliked",
   "review",
   "reviewed_at",
   "tmdb_id",
@@ -66,6 +67,7 @@ export const exportToTable: Exporter = (context) => {
       {
         ...common,
         added_at: title.addedAt,
+        disliked: title.isDisliked ? "true" : undefined,
         dropped_at: title.droppedAt,
         must_id: title.id,
         rating: title.rating,

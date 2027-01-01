@@ -44,6 +44,7 @@ export interface Title {
   /** When the user decided to stop watching. Only for `dropped` */
   droppedAt?: string
   id: number
+  isDisliked?: boolean
   /** Path of the poster in TMDB */
   posterPath?: string
   /** From 1 to 10 */

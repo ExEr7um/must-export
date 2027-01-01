@@ -278,7 +278,7 @@ describe("copies", () => {
     // Header, 4 titles, a season and 2 episodes
     expect(rows).toHaveLength(8)
     expect(rows).toContain(
-      "episode,watching,First Show,2003-05-04,1,2,Finale,2024-01-05T10:00:00.000Z,,,,,,103,tt0000003,",
+      "episode,watching,First Show,2003-05-04,1,2,Finale,2024-01-05T10:00:00.000Z,,,,,,,103,tt0000003,",
     )
   })
 })

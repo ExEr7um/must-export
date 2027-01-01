@@ -27,6 +27,7 @@ interface MustShow {
 interface MustUserProduct {
   product: MustProduct
   user_product_info: {
+    is_disliked: boolean
     modified_at: null | string
     rate: null | number
     review: null | { body: string; reviewed_at: null | string }
@@ -86,6 +87,7 @@ export async function fetchTitles(userId: number, ids: number[]): Promise<Title[
     return {
       [date]: toDateTime(info.modified_at),
       id: product.id,
+      isDisliked: info.is_disliked || undefined,
       posterPath: product.poster_file_path ?? undefined,
       rating: info.rate ?? undefined,
       releaseDate: product.release_date ?? undefined,
