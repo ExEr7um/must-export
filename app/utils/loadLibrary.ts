@@ -20,7 +20,10 @@ export default async function (
   onProgress: (progress: number) => void,
   onTitles: (titles: Title[]) => void,
 ): Promise<{ isMatched: boolean; titles: LibraryTitle[] }> {
-  const { id: userId, showIds, titleIds } = profile
+  const { id: userId } = profile
+  const droppedIds = await fetchDroppedShows(userId)
+  const showIds = [...profile.showIds, ...droppedIds]
+  const titleIds = [...new Set([...profile.titleIds, ...droppedIds])]
   const total = titleIds.length * 2 + showIds.length
   let finished = 0
 

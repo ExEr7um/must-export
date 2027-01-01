@@ -42,16 +42,31 @@ const STATUSES = {
 } as const
 
 /**
+ * Finds shows the user has stopped watching. Must removes them from the lists of the profile but
+ * keeps the marks, so the marks of popular shows are checked. Rare shows are not found this way.
+ *
+ * @param userId - ID of the user
+ * @returns IDs of shows with watched episodes
+ */
+export async function fetchDroppedShows(userId: number) {
+  const { default: popularShows } = await import("~/utils/popularShows.json")
+  const marks = await fetchUserProducts(userId, popularShows)
+
+  return marks
+    .filter(({ user_product_info: info }) => info.status === "removed")
+    .filter(({ user_product_info: info }) => info.user_show_info?.episodes_watched)
+    .map(({ product }) => product.id)
+}
+
+/**
  * Loads a public profile.
  *
  * @param username - Username in Must
- * @returns Profile with IDs of all titles
+ * @returns Profile with IDs of titles from its lists
  */
 export async function fetchProfile(username: string): Promise<Profile> {
   const profile = await mustFetch<MustProfile>(`/users/uri/${encodeURIComponent(username)}`)
   const { shows = [], want = [], watched = [] } = profile.lists ?? {}
-  const droppedShows = profile.is_private ? [] : await fetchDroppedShows(profile.id)
-  const showIds = [...shows, ...droppedShows]
 
   return {
     avatarUrl: profile.user_image
@@ -60,8 +75,8 @@ export async function fetchProfile(username: string): Promise<Profile> {
     id: profile.id,
     isPrivate: profile.is_private,
     name: profile.name,
-    showIds,
-    titleIds: [...new Set([...showIds, ...watched, ...want])],
+    showIds: shows,
+    titleIds: [...new Set([...shows, ...watched, ...want])],
     username: profile.uri,
   }
 }
@@ -174,23 +189,6 @@ export async function fetchWatchedSeasons(
 }
 
 /**
- * Finds shows the user has stopped watching. Must removes them from the lists of the profile but
- * keeps the marks, so the marks of popular shows are checked. Rare shows are not found this way.
- *
- * @param userId - ID of the user
- * @returns IDs of shows with watched episodes
- */
-async function fetchDroppedShows(userId: number) {
-  const { default: popularShows } = await import("~/utils/popularShows.json")
-  const marks = await fetchUserProducts(userId, popularShows)
-
-  return marks
-    .filter(({ user_product_info: info }) => info.status === "removed")
-    .filter(({ user_product_info: info }) => info.user_show_info?.episodes_watched)
-    .map(({ product }) => product.id)
-}
-
-/**
  * Loads the number of an episode in its season.
  *
  * @param id - ID of the episode
@@ -207,7 +205,7 @@ async function fetchEpisodeNumber(id: number) {
  * They are not positions in the season: some anime count episodes through all seasons, and some
  * seasons have gaps, for example after a double episode.
  *
- * @param ids - IDs of episodes of one season, in order
+ * @param ids - IDs of episodes of one season
  * @returns Numbers in the same order
  */
 async function fetchEpisodeNumbers(ids: number[]) {

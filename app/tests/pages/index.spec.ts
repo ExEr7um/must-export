@@ -124,11 +124,10 @@ describe("main page", () => {
   })
 
   test("explains that the profile is empty", async () => {
-    fetchProfile.mockResolvedValue({ ...PROFILE, showIds: [], titleIds: [] })
+    loadLibrary.mockResolvedValue({ isMatched: true, titles: [] })
     await submit("user")
 
     expect(wrapper.find("[data-testid=error]").text()).toContain("The profile is empty")
-    expect(loadLibrary).not.toHaveBeenCalled()
   })
 
   test("explains that the profile is private", async () => {

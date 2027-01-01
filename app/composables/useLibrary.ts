@@ -13,8 +13,8 @@ const MAX_POSTERS = 78
  */
 export default function () {
   const profile = useState<Profile | undefined>("profile")
-  /** `undefined` until everything is loaded */
-  const titles = useState<LibraryTitle[] | undefined>("titles")
+  /** `undefined` until everything is loaded. Shallow, because there can be thousands of episodes */
+  const titles = useState<LibraryTitle[] | undefined>("titles", () => shallowRef())
   /** Whether titles were searched for in TMDB. If not, only copies can be created */
   const isMatched = useState("isMatched", () => true)
   const error = useState<LibraryError | undefined>("error")
@@ -50,11 +50,6 @@ export default function () {
         return
       }
 
-      if (profile.value.titleIds.length === 0) {
-        error.value = "empty"
-        return
-      }
-
       const library = await loadLibrary(
         profile.value,
         (share) => {
@@ -65,6 +60,12 @@ export default function () {
           posters.value = [...posters.value, ...paths].slice(0, MAX_POSTERS)
         },
       )
+
+      if (library.titles.length === 0) {
+        error.value = "empty"
+        return
+      }
+
       isMatched.value = library.isMatched
       titles.value = library.titles
     } catch (loadError) {

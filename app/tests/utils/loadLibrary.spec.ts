@@ -1,14 +1,18 @@
 import { MOVIE, PROFILE, SHOW } from "#tests/constants"
 
-const { fetchTitles, fetchWatchedSeasons } = vi.hoisted(() => ({
+const { fetchDroppedShows, fetchTitles, fetchWatchedSeasons } = vi.hoisted(() => ({
+  fetchDroppedShows: vi.fn<() => unknown>(),
   fetchTitles: vi.fn<() => unknown>(),
   fetchWatchedSeasons: vi.fn<() => unknown>(),
 }))
 
-vi.mock("~/utils/must", () => ({ fetchTitles, fetchWatchedSeasons }))
+vi.mock("~/utils/must", () => ({ fetchDroppedShows, fetchTitles, fetchWatchedSeasons }))
 
 describe("loadLibrary", () => {
-  beforeEach(() => vi.resetAllMocks())
+  beforeEach(() => {
+    vi.resetAllMocks()
+    fetchDroppedShows.mockResolvedValue([])
+  })
 
   test("asks for pending titles again and joins everything", async () => {
     const { seasons: showSeasons, ...show } = SHOW
@@ -54,5 +58,20 @@ describe("loadLibrary", () => {
       isMatched: false,
       titles: [{ title: MOVIE.title, tmdbId: undefined, watchedAt: MOVIE.watchedAt }],
     })
+  })
+
+  test("adds shows the user has stopped watching", async () => {
+    fetchDroppedShows.mockResolvedValue([7])
+    fetchTitles.mockResolvedValue([])
+    fetchWatchedSeasons.mockResolvedValue([])
+    registerEndpoint("/api/matches", {
+      handler: () => ({ matches: [], pendingIds: [] }),
+      method: "POST",
+    })
+
+    await loadLibrary(PROFILE, vi.fn(), vi.fn())
+
+    expect(fetchTitles).toHaveBeenCalledWith(PROFILE.id, [...PROFILE.titleIds, 7])
+    expect(fetchWatchedSeasons).toHaveBeenCalledWith(PROFILE.id, [...PROFILE.showIds, 7])
   })
 })

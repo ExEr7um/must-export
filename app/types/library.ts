@@ -19,9 +19,9 @@ export interface Profile {
   id: number
   isPrivate: boolean
   name: string
-  /** IDs of shows with watched episodes, including dropped ones */
+  /** IDs of shows with watched episodes, without dropped ones */
   showIds: number[]
-  /** IDs of all titles. Empty when the profile is private */
+  /** IDs of titles from all lists. Empty when the profile is private */
   titleIds: number[]
   username: string
 }

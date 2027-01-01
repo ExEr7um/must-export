@@ -45,21 +45,15 @@ function mockShow(numbers: number[], episodeDate = "2024-01-01T10:00:00.123456Z"
   })
 }
 
-describe("fetchProfile", () => {
-  const profile = { id: 5, is_private: false, lists: { shows: [4] }, name: "Jane", uri: "user" }
+describe("fetchDroppedShows", () => {
+  test("finds shows the user has stopped watching", async () => {
+    mustFetch.mockResolvedValue([
+      mark(1, { status: "removed", user_show_info: { episodes_watched: 8 } }),
+      mark(2, { status: "removed", user_show_info: { episodes_watched: 0 } }),
+      mark(3, { status: undefined }),
+    ])
 
-  test("adds shows the user has stopped watching", async () => {
-    mustFetch.mockImplementation((url) =>
-      url === "/users/uri/user"
-        ? profile
-        : [
-            mark(1, { status: "removed", user_show_info: { episodes_watched: 8 } }),
-            mark(2, { status: "removed", user_show_info: { episodes_watched: 0 } }),
-            mark(3, { status: undefined }),
-          ],
-    )
-
-    await expect(fetchProfile("user")).resolves.toMatchObject({ showIds: [4, 1], titleIds: [4, 1] })
+    await expect(fetchDroppedShows(5)).resolves.toStrictEqual([1])
   })
 })
 
