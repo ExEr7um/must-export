@@ -21,7 +21,7 @@ const otherLocales = computed(() => locales.value.filter(({ code }) => code !== 
         v-for="{ code } in otherLocales"
         :key="code"
         :aria-label="t('language')"
-        class="uppercase"
+        class="size-8 justify-center px-0 uppercase"
         color="neutral"
         data-testid="locale"
         :label="code"
