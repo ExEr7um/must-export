@@ -39,7 +39,6 @@ bun run dev
 | Command               | What it does                                     |
 | --------------------- | ------------------------------------------------ |
 | `bun run test`        | Tests                                            |
-| `bun run storybook`   | Components                                       |
 | `bun run check`       | Formatting                                       |
 | `bun run eslint`      | Linting                                          |
 | `bun run typecheck`   | Types                                            |

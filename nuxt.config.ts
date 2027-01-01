@@ -24,10 +24,7 @@ export default defineNuxtConfig({
     vite: { vue: { template: { compilerOptions: { nodeTransforms: [removeTestId] } } } },
   },
   $test: { modules: testModules, sitemap: { enabled: false }, ui: { colorMode: false } },
-  alias: {
-    "#storybook": fileURLToPath(new URL(".storybook", import.meta.url)),
-    "#tests": fileURLToPath(new URL("app/tests", import.meta.url)),
-  },
+  alias: { "#tests": fileURLToPath(new URL("app/tests", import.meta.url)) },
   app: { head: { link: [{ href: "/favicon.svg", rel: "icon", type: "image/svg+xml" }] } },
   compatibilityDate: "2026-12-01",
   css: ["~/assets/css/main.css"],
@@ -84,5 +81,5 @@ export default defineNuxtConfig({
   runtimeConfig: { tmdbToken: "" },
   site: { name: "Must Export", trailingSlash: true, url },
   sitemap: { zeroRuntime: true },
-  ui: { colorMode: !process.env.STORYBOOK, experimental: { componentDetection: true } },
+  ui: { experimental: { componentDetection: true } },
 })

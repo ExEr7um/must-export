@@ -26,10 +26,6 @@ logs
 # ESLint
 .eslintcache
 
-# Storybook
-*storybook.log
-storybook-static
-
 # Coverage
 coverage
 

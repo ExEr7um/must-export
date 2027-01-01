@@ -1,12 +1,6 @@
 {
   "configurations": [
-    { "name": "dev", "port": 3000, "runtimeArgs": ["run", "dev"], "runtimeExecutable": "bun" },
-    {
-      "name": "storybook",
-      "port": 6006,
-      "runtimeArgs": ["run", "storybook", "--no-open"],
-      "runtimeExecutable": "bun"
-    }
+    { "name": "dev", "port": 3000, "runtimeArgs": ["run", "dev"], "runtimeExecutable": "bun" }
   ],
   "version": "0.0.1"
 }

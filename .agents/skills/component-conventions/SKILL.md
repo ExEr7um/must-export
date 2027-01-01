@@ -1,6 +1,6 @@
 ---
 name: component-conventions
-description: Rules for components of Must Export — folders, styles with Nuxt UI, translations, `Lazy`, Storybook stories. Use when you create or edit `.vue`, `app/app.config.ts` or `*.stories.ts`.
+description: Rules for components of Must Export — folders, styles with Nuxt UI, translations, `Lazy`. Use when you create or edit `.vue` or `app/app.config.ts`.
 ---
 
 # Components of Must Export
@@ -8,7 +8,6 @@ description: Rules for components of Must Export — folders, styles with Nuxt U
 ## Folders
 
 - Components on one topic live in a folder in parentheses: `(export)/ExportFiles.vue`. Nuxt does not add it to the name of the component. The name in parentheses is one word.
-- Stories live in the same folders in `app/stories`.
 
 ## Styles
 
@@ -40,7 +39,3 @@ Import a utility that the template itself calls: `import downloadFile from "~/ut
 ## Lazy loading
 
 `Lazy` is only for rare things and what opens by an action: popovers, modals, heavy libraries. Main content goes without `Lazy`, even in `v-if`.
-
-## Stories
-
-`#components` does not work in stories: import a component by its path.

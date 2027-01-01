@@ -11,4 +11,4 @@ Update dependencies to the latest versions, including the lockfile. Read the cha
 - Besides `bun outdated`: `overrides`, `packageManager` and reusable workflows in `.github/workflows`.
 - Rebuild the lockfile after all edits of `package.json`, otherwise nested old copies stay in it.
 - `.nuxtrc` is updated by `NODE_ENV=test bunx nuxt prepare`, then the usual `prepare`.
-- Add `bun run build` and `bunx storybook build` to the checks from `CLAUDE.md`.
+- Add `bun run build` to the checks from `CLAUDE.md`.
