@@ -7,7 +7,8 @@ description: Rules for components of Must Export — folders, styles with Nuxt U
 
 ## Folders
 
-- Components on one topic live in a folder in parentheses: `(export)/ExportFiles.vue`. Nuxt does not add it to the name of the component. The name in parentheses is one word.
+- Components on one topic live in a folder with the name they start with: `export/ExportFiles.vue` is `<ExportFiles>`.
+- If their names do not start with the topic, the folder is in parentheses, so Nuxt does not add it to the name: `(layout)/TheHeader.vue`.
 
 ## Styles
 
@@ -31,10 +32,6 @@ The interface speaks the language of the Must app, so people see at once what it
 - Translations live in the `<i18n>` block of the component, English and Russian. Address the user in Russian as "вы", like Must does. The tone is neutral and polite, in full sentences: no jokes, no slang, nothing curt.
 - Name things the way Must does: «Посмотрю» (Want), «Просмотрены» (Watched), «Сериалы» (Series), «эпизод», «отзыв». "Watchlist" is only for the list of the other service.
 - `@`, `{`, `}` and `|` have a meaning in messages. Escape them: `{'@'}`.
-
-## Utilities in templates
-
-Import a utility that the template itself calls: `import downloadFile from "~/utils/downloadFile"`. An auto-import in a template compiles with an unreachable branch and spoils coverage.
 
 ## Lazy loading
 
