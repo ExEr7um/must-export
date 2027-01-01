@@ -104,10 +104,10 @@ en:
   refresh: Check again
   sections:
     empty:
-      description: This happens during outages. Just do not sign out, some people could not sign in again after that.
+      description: "This happens during outages. Do not sign out: some people could not sign in again after that."
       title: The list is empty
     error:
-      description: The server of Must broke, not your phone. Installing the app again does not help, you can only wait.
+      description: This is an error on the server of Must, your phone is fine. Installing the app again does not help, you need to wait.
       title: Error 500, 502 or 504
     save:
       description: Save it while Must responds. In 2026 it was down in April, July and December, sometimes for days.
@@ -120,7 +120,7 @@ en:
       description: Sending a request to its server.
       title: Checking…
     down:
-      description: The problem is in Must itself, not in your internet. Export does not work now either.
+      description: The problem is on the side of Must, not in your internet. Export is not available now either.
       title: Must does not respond
     failed:
       description: Our server did not respond. Check your internet and try again.
@@ -135,13 +135,13 @@ ru:
   refresh: Проверить еще раз
   sections:
     empty:
-      description: Так бывает во время сбоев. Только не выходите из аккаунта, некоторые потом не смогли войти обратно.
+      description: "Так бывает во время сбоев. Не выходите из аккаунта: некоторые пользователи потом не смогли войти снова."
       title: Список пуст
     error:
-      description: Сломался сервер Must, а не ваш телефон. Переустановка не поможет, остается только ждать.
+      description: Это ошибка на сервере Must, с вашим телефоном все в порядке. Переустановка приложения не поможет, нужно подождать.
       title: Ошибка 500, 502 или 504
     save:
-      description: Сохраните ее, пока Must отвечает. В 2026 году он падал в апреле, июле и декабре, иногда на несколько дней.
+      description: Сохраните ее, пока Must отвечает. В 2026 году сбои были в апреле, июле и декабре, иногда по несколько дней.
       title: Как не потерять историю
   seo:
     description: Проверьте, отвечает ли сейчас сервер Must (mustapp). Что значат ошибки 500, 502 и 504, почему приложение не загружается или показывает пустой список и как сохранить свою историю.
@@ -151,7 +151,7 @@ ru:
       description: Отправляем запрос на его сервер.
       title: Проверяем…
     down:
-      description: Дело в самом Must, а не в вашем интернете. Экспорт сейчас тоже не сработает.
+      description: Проблема на стороне Must, а не в вашем интернете. Экспорт сейчас тоже недоступен.
       title: Must не отвечает
     failed:
       description: Наш сервер не ответил. Проверьте интернет и попробуйте еще раз.

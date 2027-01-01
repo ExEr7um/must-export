@@ -78,7 +78,7 @@ en:
   json:
     description: A full copy of everything Must stores
     label: JSON
-  legend: Where to?
+  legend: Where to export?
   letterboxd:
     description: Movies with dates, ratings and reviews, and the Want list
     label: Letterboxd
@@ -104,7 +104,7 @@ ru:
   json:
     description: Полная копия всего, что хранит Must
     label: JSON
-  legend: Куда экспортируем?
+  legend: Куда экспортировать?
   letterboxd:
     description: Фильмы с датами, оценками и отзывами, список «Посмотрю»
     label: Letterboxd

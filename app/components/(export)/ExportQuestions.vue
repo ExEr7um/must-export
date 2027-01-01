@@ -26,24 +26,24 @@ const questions = ["dates", "account", "down"] as const
 <i18n lang="yaml">
 en:
   account:
-    description: You do not have to. A username is enough if the profile is public.
+    description: "You do not need to sign in: a username is enough if the profile is public."
     title: Cannot sign in to Must?
   dates:
-    description: Yes, of every movie and episode. But Letterboxd and IMDb do not accept episodes, and Simkl needs PRO or VIP for their dates.
+    description: Yes, of every movie and episode. But Letterboxd and IMDb do not accept episodes, and Simkl accepts their dates only from PRO and VIP.
     title: Are watch dates kept?
   down:
-    description: Then export has to wait, the history is stored only there.
+    description: "Export will work when Must responds again: the history is stored only there."
     link: Check Must
     title: Is Must down?
 ru:
   account:
-    description: И не нужно. Хватит username, если профиль открыт.
+    description: "Входить не нужно: достаточно username, если профиль открыт."
     title: Не получается войти в Must?
   dates:
-    description: Да, у каждого фильма и эпизода. Но Letterboxd и IMDb не принимают эпизоды, а Simkl просит за их даты PRO или VIP.
+    description: Да, у каждого фильма и эпизода. Но Letterboxd и IMDb не принимают эпизоды, а Simkl принимает их даты только с подпиской PRO или VIP.
     title: Сохранятся ли даты просмотра?
   down:
-    description: Тогда с экспортом придется подождать, история хранится только там.
+    description: "Экспорт заработает, когда Must снова ответит: история хранится только там."
     link: Проверить Must
     title: Must не работает?
 </i18n>

@@ -40,18 +40,18 @@ useHead({ htmlAttrs: { lang: locale }, title: () => t(`${message.value}.title`) 
 <i18n lang="yaml">
 en:
   failed:
-    subtitle: try again a bit later
-    title: Something broke
+    subtitle: try again later
+    title: Something went wrong
   home: To the start page
   notFound:
-    subtitle: but export is still here
-    title: No such page
+    subtitle: the address may be wrong
+    title: Page not found
 ru:
   failed:
-    subtitle: попробуйте чуть позже
-    title: Что-то сломалось
+    subtitle: попробуйте позже
+    title: Что-то пошло не так
   home: На главную
   notFound:
-    subtitle: зато есть экспорт
-    title: Такой страницы нет
+    subtitle: возможно, в адресе ошибка
+    title: Страница не найдена
 </i18n>
