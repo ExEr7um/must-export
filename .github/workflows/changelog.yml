@@ -21,7 +21,12 @@ jobs:
     uses: ExEr7um/workflows/.github/workflows/git-cliff.yml@v0.13.1
     with:
       updateType: ${{ inputs.updateType }}
-      versionCommand: npm pkg set version="${VERSION#v}"
+      # The shared config writes the release notes in Russian, so they are rebuilt with the
+      # `cliff.toml` of this project
+      versionCommand: |
+        set -e
+        npm pkg set version="${VERSION#v}"
+        npx --yes git-cliff@2.14.2 --tag "$VERSION" --unreleased --strip all --output "$RUNNER_TEMP/release-notes.md"
 
   # Cloudflare builds and deploys every push to the `release` branch
   release:

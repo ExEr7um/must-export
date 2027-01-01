@@ -1,0 +1,27 @@
+[changelog]
+body = """
+{% if previous.version %}\
+    [compare changes](https://github.com/ExEr7um/must-export/compare/{{ previous.version }}...{{ version }})
+{% endif %}\
+{% for group, commits in commits | group_by(attribute="group") %}
+    ### {{ group | striptags }}
+    {% for commit in commits %}
+        - {% if commit.scope %}**{{ commit.scope | upper_first }}:** {% endif %}\
+          {{ commit.message | upper_first }}\
+    {% endfor %}
+{% endfor %}\n
+"""
+
+[git]
+commit_parsers = [
+  { message = "^chore\\(release\\)", skip = true },
+  { message = "^chore\\(deps.*\\)", skip = true },
+  { field = "breaking", pattern = "true", group = "<!-- 0 -->⚠️ Breaking Changes" },
+  { message = "^feat", group = "<!-- 1 -->🚀 Enhancements" },
+  { message = "^fix", group = "<!-- 2 -->🩹 Fixes" },
+  { message = "^refactor", group = "<!-- 3 -->💅 Refactors" },
+  { message = "^docs", group = "<!-- 4 -->📖 Documentation" },
+  { message = "^perf", group = "<!-- 5 -->🔥 Performance" },
+  { message = "^test", group = "<!-- 6 -->✅ Tests" },
+  { message = ".*", group = "<!-- 7 -->🏡 Chore" },
+]
