@@ -57,6 +57,35 @@ describe("fetchDroppedShows", () => {
   })
 })
 
+describe("fetchProfile", () => {
+  test("collects IDs from all lists", async () => {
+    mustFetch.mockResolvedValue({
+      id: 5,
+      is_private: false,
+      lists: { shows: [4], want: [6, 7], watched: [4, 8] },
+      name: "Jane",
+      uri: "user",
+      user_image: "/photo.jpg",
+    })
+
+    await expect(fetchProfile("user")).resolves.toStrictEqual({
+      avatarUrl: "https://media.mustapp.me/must/account/photo/w128/photo.jpg",
+      id: 5,
+      isPrivate: false,
+      name: "Jane",
+      showIds: [4],
+      titleIds: [4, 8, 6, 7],
+      username: "user",
+    })
+  })
+
+  test("accepts a private profile without lists", async () => {
+    mustFetch.mockResolvedValue({ id: 5, is_private: true, name: "Jane", uri: "user" })
+
+    await expect(fetchProfile("user")).resolves.toMatchObject({ isPrivate: true, titleIds: [] })
+  })
+})
+
 describe("fetchTitles", () => {
   test("keeps the date when the user stopped watching apart from watch dates", async () => {
     const { product, user_product_info: info } = mark(1, { status: "removed" })
