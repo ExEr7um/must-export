@@ -116,4 +116,12 @@ describe("fetchWatchedSeasons", () => {
       [1, [{ episodes: [{ watchedAt: "2024-01-01T10:00:00.123Z" }] }]],
     ])
   })
+
+  test("does not use the day when Must lost the dates", async () => {
+    mockShow([1, 2], "2019-04-02T18:15:19.413Z")
+
+    await expect(fetchWatchedSeasons(5, [1])).resolves.toMatchObject([
+      [1, [{ episodes: [{ watchedAt: undefined }] }]],
+    ])
+  })
 })
