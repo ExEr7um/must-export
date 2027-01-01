@@ -1,6 +1,6 @@
 {
   "name": "must-export",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "description": "Export your Must (mustapp.com) history to Trakt, Letterboxd and other trackers, with the watch date of every episode.",
   "license": "MIT",
