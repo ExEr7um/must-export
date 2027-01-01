@@ -1,5 +1,4 @@
 import { MOVIE, PROFILE, SHOW } from "#tests/constants"
-import loadLibrary from "~/utils/loadLibrary"
 
 const { fetchTitles, fetchWatchedSeasons } = vi.hoisted(() => ({
   fetchTitles: vi.fn<() => unknown>(),

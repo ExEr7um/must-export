@@ -1,5 +1,3 @@
-import type { LibraryTitle, Profile } from "~/types/library"
-
 /** Watched movie with a rating and a review */
 export const MOVIE: LibraryTitle = {
   id: 1,

@@ -1,8 +1,6 @@
 <script setup lang="ts">
 import type { FormError } from "@nuxt/ui"
 
-import parseUsername from "~/utils/parseUsername"
-
 defineProps<{
   /** Whether a profile is loading */
   isLoading: boolean

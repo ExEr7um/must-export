@@ -1,10 +1,5 @@
 import { partition } from "es-toolkit"
 
-import type { Exporter } from "~/types/export"
-import type { LibraryTitle } from "~/types/library"
-
-import getYear from "~/utils/getYear"
-
 /**
  * Checks whether Trakt will find a title. It searches for movies by title and year on its own, but
  * needs an ID for shows.
@@ -97,7 +92,7 @@ function toShowEntries(show: LibraryTitle) {
  * @param library - Titles and the username
  * @returns One JSON file
  */
-const exportToTrakt: Exporter = (library) => {
+export const exportToTrakt: Exporter = (library) => {
   const { titles, username } = library
   const [exported, unmatched] = partition(titles, (title) => isFindable(title))
   const entries = exported.flatMap<object>((title) => {
@@ -118,5 +113,3 @@ const exportToTrakt: Exporter = (library) => {
     unmatched,
   }
 }
-
-export default exportToTrakt

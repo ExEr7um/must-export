@@ -1,7 +1,5 @@
 import { compact, countBy } from "es-toolkit"
 
-import type { LibraryTitle } from "~/types/library"
-
 /** How many movies and seasons marked in one day look like a transfer of an old list */
 const BULK_DAY_THRESHOLD = 10
 

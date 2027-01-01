@@ -1,10 +1,5 @@
 import { chunk, keyBy } from "es-toolkit"
 
-import type { MustProduct } from "#shared/utils/must"
-import type { Profile, Season, Title } from "~/types/library"
-
-import { MUST_MAX_IDS, mustFetch } from "#shared/utils/must"
-
 interface MustProfile {
   id: number
   is_private: boolean
@@ -186,7 +181,7 @@ export async function fetchWatchedSeasons(
  * @returns IDs of shows with watched episodes
  */
 async function fetchDroppedShows(userId: number) {
-  const { default: popularShows } = await import("~/constants/popularShows.json")
+  const { default: popularShows } = await import("~/utils/popularShows.json")
   const marks = await fetchUserProducts(userId, popularShows)
 
   return marks

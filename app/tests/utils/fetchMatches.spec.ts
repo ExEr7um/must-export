@@ -1,5 +1,3 @@
-import fetchMatches from "~/utils/fetchMatches"
-
 describe("fetchMatches", () => {
   afterEach(() => vi.useRealTimers())
 

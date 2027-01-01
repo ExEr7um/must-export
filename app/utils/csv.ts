@@ -1,5 +1,3 @@
-import type { ExportFile } from "~/types/export"
-
 type CsvCell = number | string | undefined
 
 const SPECIAL_CHARACTERS = /[",\n\r]/

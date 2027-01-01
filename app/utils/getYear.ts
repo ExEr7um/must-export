@@ -1,5 +1,3 @@
-import type { LibraryTitle } from "~/types/library"
-
 /**
  * Gets the year of release.
  *

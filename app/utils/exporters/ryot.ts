@@ -1,8 +1,5 @@
 import { partition } from "es-toolkit"
 
-import type { Exporter } from "~/types/export"
-import type { LibraryTitle, Season } from "~/types/library"
-
 /** Ryot needs a date in every event, even in one with `dateUnknown` */
 const NO_DATE = new Date(0).toISOString()
 
@@ -83,7 +80,7 @@ function toWatch(slug: "complete" | "progress", watchedAt?: string) {
  * @param library - Titles and the username
  * @returns One JSON file
  */
-const exportToRyot: Exporter = (library) => {
+export const exportToRyot: Exporter = (library) => {
   const { titles, username } = library
   const [matched, unmatched] = partition(titles, ({ tmdbId }) => tmdbId !== undefined)
   const items = matched.map((title) => ({
@@ -106,5 +103,3 @@ const exportToRyot: Exporter = (library) => {
     unmatched,
   }
 }
-
-export default exportToRyot

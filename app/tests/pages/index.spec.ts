@@ -1,7 +1,5 @@
 import { FetchError } from "ofetch"
 
-import type { ExportTarget } from "~/types/export"
-
 import { MOVIE, PROFILE, SHOW } from "#tests/constants"
 import Index from "~/pages/index.vue"
 

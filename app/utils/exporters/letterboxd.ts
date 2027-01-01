@@ -1,12 +1,5 @@
 import { partition } from "es-toolkit"
 
-import type { Exporter } from "~/types/export"
-import type { LibraryTitle } from "~/types/library"
-
-import { toCsv } from "~/exporters/csv"
-import { toDay } from "~/utils/days"
-import getYear from "~/utils/getYear"
-
 /** Letterboxd accepts files up to 1 MB */
 const MAX_FILE_BYTES = 1_000_000
 
@@ -37,7 +30,7 @@ function toRow(movie: LibraryTitle) {
  * @param library - Titles and the username
  * @returns Files with watched movies and the watchlist
  */
-const exportToLetterboxd: Exporter = (library) => {
+export const exportToLetterboxd: Exporter = (library) => {
   const { titles, username } = library
   const name = `${username}-letterboxd`
   const [movies, unsupported] = partition(titles, ({ type }) => type === "movie")
@@ -61,5 +54,3 @@ const exportToLetterboxd: Exporter = (library) => {
     unsupported,
   }
 }
-
-export default exportToLetterboxd

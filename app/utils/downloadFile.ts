@@ -1,5 +1,3 @@
-import type { ExportFile } from "~/types/export"
-
 /**
  * Saves a file to the device.
  *

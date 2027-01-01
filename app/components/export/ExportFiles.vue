@@ -1,8 +1,4 @@
 <script setup lang="ts">
-import type { ExportResult, ExportTarget } from "~/types/export"
-
-import downloadFile from "~/utils/downloadFile"
-
 const { result, target } = defineProps<{
   /** Paths of posters in TMDB */
   posters: string[]

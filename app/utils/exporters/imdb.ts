@@ -1,12 +1,5 @@
 import { partition } from "es-toolkit"
 
-import type { Exporter } from "~/types/export"
-import type { LibraryTitle } from "~/types/library"
-
-import { toCsv } from "~/exporters/csv"
-import { toDay } from "~/utils/days"
-import getYear from "~/utils/getYear"
-
 const TITLE_COLUMNS = ["Title", "URL", "Title Type", "Year", "Release Date"] as const
 const RATINGS_COLUMNS = ["Const", "Your Rating", "Date Rated", ...TITLE_COLUMNS] as const
 const WATCHLIST_COLUMNS = ["Position", "Const", "Created", "Modified", ...TITLE_COLUMNS] as const
@@ -35,7 +28,7 @@ function toTitleCells(title: LibraryTitle) {
  * @param library - Titles and the username
  * @returns Files with ratings and the watchlist
  */
-const exportToImdb: Exporter = (library) => {
+export const exportToImdb: Exporter = (library) => {
   const { titles, username } = library
   const [matched, unmatched] = partition(titles, ({ imdbId }) => imdbId !== undefined)
 
@@ -69,5 +62,3 @@ const exportToImdb: Exporter = (library) => {
     unsupported: matched.filter(({ rating, status }) => status !== "want" && !rating),
   }
 }
-
-export default exportToImdb

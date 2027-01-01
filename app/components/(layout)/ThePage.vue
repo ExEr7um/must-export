@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import { POPULAR_POSTERS } from "~/constants/posters"
-
 const { posters = [] } = defineProps<{
   /** Whether posters take the whole first screen. The sheet is only on phones then */
   isFullScreen?: boolean

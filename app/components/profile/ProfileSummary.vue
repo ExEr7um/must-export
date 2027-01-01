@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import type { LibraryTitle, Profile } from "~/types/library"
-
 const { profile, titles } = defineProps<{
   /** Loaded profile */
   profile: Profile

@@ -1,9 +1,4 @@
 <script setup lang="ts">
-import type { ExportTarget } from "~/types/export"
-
-import createExport from "~/exporters/index"
-import { findBulkDays, omitDays } from "~/utils/days"
-
 const { t } = useI18n()
 const localePath = useLocalePath()
 const { name, url } = useSiteConfig()

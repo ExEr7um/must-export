@@ -1,10 +1,5 @@
 import { FetchError } from "ofetch"
 
-import type { LibraryTitle, Profile } from "~/types/library"
-
-import loadLibrary from "~/utils/loadLibrary"
-import { fetchProfile } from "~/utils/must"
-
 /** Why the library is not available */
 export type LibraryError = "empty" | "failed" | "notFound" | "private"
 

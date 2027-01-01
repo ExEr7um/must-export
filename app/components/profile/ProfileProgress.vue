@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import type { Profile } from "~/types/library"
-
 const { profile, progress } = defineProps<{
   /** Loaded profile */
   profile: Profile

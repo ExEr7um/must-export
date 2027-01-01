@@ -1,9 +1,5 @@
 import { chunk, limitAsync } from "es-toolkit"
 
-import type { Match, MatchesResponse } from "#shared/schemas/match"
-
-import { MATCHES_MAX_IDS, MATCHES_MAX_SEARCHES } from "#shared/utils/matches"
-
 /** How many requests are sent at the same time */
 const CONCURRENCY = 8
 

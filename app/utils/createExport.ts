@@ -1,13 +1,3 @@
-import type { Exporter, ExportTarget, Library } from "~/types/export"
-
-import { exportToJson, exportToTable } from "~/exporters/backup"
-import exportToImdb from "~/exporters/imdb"
-import exportToLetterboxd from "~/exporters/letterboxd"
-import exportToRyot from "~/exporters/ryot"
-import exportToSimkl from "~/exporters/simkl"
-import exportToTrakt from "~/exporters/trakt"
-import exportToYamtrack from "~/exporters/yamtrack"
-
 const exporters: Record<ExportTarget, Exporter> = {
   csv: exportToTable,
   imdb: exportToImdb,

@@ -1,5 +1,5 @@
 /**
- * Updates `app/constants/popularShows.json`: IDs in Must of the most popular shows in TMDB. Must does
+ * Updates `app/utils/popularShows.json`: IDs in Must of the most popular shows in TMDB. Must does
  * not list shows the user has stopped watching, so the export looks for them among these ones.
  *
  * Run it once in a few months: `bun scripts/updatePopularShows.mjs`. It takes about 5 minutes.
@@ -78,5 +78,5 @@ for (const part of chunk(pages, 10)) {
 const ids = await Promise.all(shows.values().map((show) => findShow(show)))
 const uniqueIds = [...new Set(ids.filter(Boolean))].toSorted((first, second) => first - second)
 
-await writeFile("app/constants/popularShows.json", `${JSON.stringify(uniqueIds)}\n`)
+await writeFile("app/utils/popularShows.json", `${JSON.stringify(uniqueIds)}\n`)
 console.log(`Saved ${uniqueIds.length} of ${shows.size} shows`)

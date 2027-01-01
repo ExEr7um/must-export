@@ -4,7 +4,7 @@ Before finishing: `bun run check`, `bun run eslint`, `bun run typecheck`, `bunx 
 
 ## Architecture
 
-- **The browser does almost everything.** It loads the profile straight from Must (`app/utils/must.ts`) and creates files (`app/exporters`). Exporters are pure functions.
+- **The browser does almost everything.** It loads the profile straight from Must (`app/utils/must.ts`) and creates files (`app/utils/exporters`). Exporters are pure functions.
 - **The server has two methods.** `POST /api/matches`: IDs of titles in Must → IDs in TMDB and IMDb. It exists to hide the TMDB token and to share a cache (`matches` in D1) between everyone. `GET /api/status` checks whether Must is down, because a browser cannot tell it from a problem of its own network. Do not add routes for what a browser can do: every call counts towards the limits of Cloudflare.
 - **A Worker on the free plan can send 50 requests and use 10 ms of CPU per call.** This is why the method searches for only 6 titles at a time and returns the rest in `pendingIds`.
 
@@ -22,7 +22,7 @@ The API is not documented. All of this was checked on live profiles:
 
 ### Adding a service
 
-1. An exporter in `app/exporters` and its name in `ExportTarget` and `exporters`.
+1. An exporter in `app/utils/exporters` and its name in `ExportTarget` and `exporters`.
 2. A card in `ExportTargets.vue`, instructions in `ExportFiles.vue`.
 3. If a service accepts only episodes, write the date to every episode. If it cannot store something, return it in `unsupported`, so the user sees it.
 4. Check the format against the code or the documentation of the service, not against examples from the internet.
@@ -64,7 +64,7 @@ Do not comment on what the next line does, on the choice of an API that is visib
 
 ## Imports
 
-Only aliases, no relative paths: `~`, `~~`, `#shared`, `#components`, `#imports`, `#tests`.
+Rely on auto-imports. Functions and constants live in `app/utils` (subfolders too), `shared/utils` and `server/utils`, types in `app/types` and `shared/types`, so they need no imports. Import by hand only packages and what Nuxt does not see, by aliases: `~`, `~~`, `#shared`, `#tests`. No relative paths.
 
 ## Decisions
 

@@ -1,8 +1,6 @@
 // @vitest-environment happy-dom
 import { strFromU8, unzipSync } from "fflate"
 
-import downloadFile from "~/utils/downloadFile"
-
 const FILE = { content: "{}", contentType: "text/plain", kind: "library", name: "file" } as const
 
 /**

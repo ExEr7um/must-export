@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import type { ExportTarget } from "~/types/export"
-
 const target = defineModel<ExportTarget>({ required: true })
 
 const { t } = useI18n()

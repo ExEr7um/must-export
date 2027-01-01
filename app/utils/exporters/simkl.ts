@@ -1,12 +1,5 @@
 import { maxBy } from "es-toolkit"
 
-import type { Exporter } from "~/types/export"
-import type { LibraryTitle } from "~/types/library"
-
-import { toCsv } from "~/exporters/csv"
-import { toDay } from "~/utils/days"
-import getYear from "~/utils/getYear"
-
 const COLUMNS = [
   "Type",
   "Title",
@@ -106,7 +99,7 @@ function toRow(title: LibraryTitle) {
  * @param library - Titles and the username
  * @returns The CSV and the backup
  */
-const exportToSimkl: Exporter = (library) => {
+export const exportToSimkl: Exporter = (library) => {
   const { titles, username } = library
   const toEntries = (type: LibraryTitle["type"]) =>
     titles.filter((title) => title.type === type).map((title) => toBackupEntry(title))
@@ -128,5 +121,3 @@ const exportToSimkl: Exporter = (library) => {
     ],
   }
 }
-
-export default exportToSimkl

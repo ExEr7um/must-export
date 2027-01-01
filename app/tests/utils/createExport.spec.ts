@@ -1,10 +1,6 @@
 // @vitest-environment node
-import type { ExportTarget } from "~/types/export"
-import type { LibraryTitle } from "~/types/library"
 
 import { MOVIE, SHOW, UNKNOWN_MOVIE, WANTED_MOVIE } from "#tests/constants"
-import createExport from "~/exporters/index"
-import { findBulkDays, omitDays } from "~/utils/days"
 
 vi.hoisted(() => {
   process.env.TZ = "Europe/Moscow"

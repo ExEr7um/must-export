@@ -1,5 +1,4 @@
 // @vitest-environment node
-import parseUsername from "~/utils/parseUsername"
 
 describe("parseUsername", () => {
   test.each([

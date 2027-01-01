@@ -1,7 +1,5 @@
 import { FetchError } from "ofetch"
 
-import { mustFetch } from "#shared/utils/must"
-
 /**
  * Checks whether the server of Must responds.
  *

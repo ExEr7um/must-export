@@ -3,13 +3,6 @@ import { and, eq, gt, or, sql } from "drizzle-orm"
 import { compact, difference } from "es-toolkit"
 import { createError } from "nuxt/server"
 import { FetchError } from "ofetch"
-import { findTmdbMatch } from "~~/server/utils/tmdb"
-
-import type { MatchesResponse } from "#shared/schemas/match"
-import type { MustProduct } from "#shared/utils/must"
-
-import { MATCHES_MAX_SEARCHES } from "#shared/utils/matches"
-import { mustFetch } from "#shared/utils/must"
 
 /** New seasons appear in TMDB, so shows are searched again more often than movies */
 const SHOW_LIFETIME = 7 * 24 * 60 * 60 * 1000 // 7 days

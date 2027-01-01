@@ -1,6 +1,6 @@
 import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core"
 
-import type { Match } from "#shared/schemas/match"
+import type { Match } from "#shared/types/match"
 
 /** Titles already found in TMDB */
 export const matches = sqliteTable("matches", {

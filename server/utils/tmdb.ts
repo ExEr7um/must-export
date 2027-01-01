@@ -2,9 +2,6 @@ import { attemptAsync } from "es-toolkit"
 import { useRuntimeConfig } from "nuxt/server"
 import { FetchError, ofetch } from "ofetch"
 
-import type { Match } from "#shared/schemas/match"
-import type { MustProduct } from "#shared/utils/must"
-
 interface TmdbDetails {
   external_ids: { imdb_id: null | string }
   seasons?: { id: number; season_number: number }[]

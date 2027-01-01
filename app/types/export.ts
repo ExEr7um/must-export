@@ -1,5 +1,3 @@
-import type { LibraryTitle } from "~/types/library"
-
 /** Turns a library into files */
 export type Exporter = (library: Library) => ExportResult
 

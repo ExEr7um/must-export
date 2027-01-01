@@ -54,6 +54,7 @@ export default defineNuxtConfig({
     customCollections: [{ dir: "./app/assets/icons", prefix: "service" }],
   },
   imports: {
+    dirs: ["~/utils/**"],
     presets: [
       builtinPresets.vitest,
       { from: "@nuxt/test-utils/runtime", imports: ["mountSuspended", "registerEndpoint"] },

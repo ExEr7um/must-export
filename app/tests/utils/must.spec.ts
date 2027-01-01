@@ -1,10 +1,9 @@
 // @vitest-environment node
-import { fetchProfile, fetchTitles, fetchWatchedSeasons } from "~/utils/must"
 
 const { mustFetch } = vi.hoisted(() => ({ mustFetch: vi.fn<(url: string) => unknown>() }))
 
 vi.mock("#shared/utils/must", () => ({ MUST_MAX_IDS: 100, mustFetch }))
-vi.mock("~/constants/popularShows.json", () => ({ default: [1, 2, 3] }))
+vi.mock("~/utils/popularShows.json", () => ({ default: [1, 2, 3] }))
 
 const mark = (id: number, extra: object = {}) => ({
   product: { id, title: `Title ${id}` },

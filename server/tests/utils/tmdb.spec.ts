@@ -2,8 +2,6 @@
 import { describe, expect, test, vi } from "vitest"
 import { findTmdbMatch, pickSearchResult } from "~~/server/utils/tmdb"
 
-import type { MustProduct } from "#shared/utils/must"
-
 vi.mock("nuxt/server", () => ({ useRuntimeConfig: () => ({}) }))
 
 const PRODUCT = {
