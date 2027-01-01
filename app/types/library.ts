@@ -18,9 +18,11 @@ export interface Profile {
   avatarUrl?: string
   id: number
   isPrivate: boolean
-  /** IDs of titles. Empty when the profile is private. Shows include dropped ones */
-  lists: { shows: number[]; want: number[]; watched: number[] }
   name: string
+  /** IDs of shows with watched episodes, including dropped ones */
+  showIds: number[]
+  /** IDs of all titles. Empty when the profile is private */
+  titleIds: number[]
   username: string
 }
 

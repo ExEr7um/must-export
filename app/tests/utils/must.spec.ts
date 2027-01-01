@@ -60,9 +60,7 @@ describe("fetchProfile", () => {
           ],
     )
 
-    await expect(fetchProfile("user")).resolves.toMatchObject({
-      lists: { shows: [4, 1], want: [], watched: [] },
-    })
+    await expect(fetchProfile("user")).resolves.toMatchObject({ showIds: [4, 1], titleIds: [4, 1] })
   })
 })
 

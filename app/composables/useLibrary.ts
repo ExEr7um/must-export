@@ -55,7 +55,7 @@ export default function () {
         return
       }
 
-      if (Object.values(profile.value.lists).every((ids) => ids.length === 0)) {
+      if (profile.value.titleIds.length === 0) {
         error.value = "empty"
         return
       }

@@ -8,7 +8,7 @@ import { MUST_MAX_IDS, mustFetch } from "#shared/utils/must"
 interface MustProfile {
   id: number
   is_private: boolean
-  lists?: Profile["lists"]
+  lists?: { shows?: number[]; want?: number[]; watched?: number[] }
   name: string
   uri: string
   user_image: null | string
@@ -54,8 +54,9 @@ const STATUSES = {
  */
 export async function fetchProfile(username: string): Promise<Profile> {
   const profile = await mustFetch<MustProfile>(`/users/uri/${encodeURIComponent(username)}`)
-  const lists = { shows: [], want: [], watched: [], ...profile.lists }
+  const { shows = [], want = [], watched = [] } = profile.lists ?? {}
   const droppedShows = profile.is_private ? [] : await fetchDroppedShows(profile.id)
+  const showIds = [...shows, ...droppedShows]
 
   return {
     avatarUrl: profile.user_image
@@ -63,8 +64,9 @@ export async function fetchProfile(username: string): Promise<Profile> {
       : undefined,
     id: profile.id,
     isPrivate: profile.is_private,
-    lists: { ...lists, shows: [...lists.shows, ...droppedShows] },
     name: profile.name,
+    showIds,
+    titleIds: [...new Set([...showIds, ...watched, ...want])],
     username: profile.uri,
   }
 }

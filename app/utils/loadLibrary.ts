@@ -26,9 +26,8 @@ export default async function (
   onProgress: (progress: number) => void,
   onTitles: (titles: Title[]) => void,
 ): Promise<{ isMatched: boolean; titles: LibraryTitle[] }> {
-  const { id: userId, lists } = profile
-  const ids = [...new Set([...lists.shows, ...lists.watched, ...lists.want])]
-  const total = ids.length * 2 + lists.shows.length
+  const { id: userId, showIds, titleIds } = profile
+  const total = titleIds.length * 2 + showIds.length
   let finished = 0
 
   /**
@@ -68,14 +67,14 @@ export default async function (
   }
 
   const [titles, seasons, [matchesError, matches]] = await Promise.all([
-    loadParts(ids, MUST_MAX_IDS, async (id, part) => {
+    loadParts(titleIds, MUST_MAX_IDS, async (id, part) => {
       const loaded = await fetchTitles(id, part)
       onTitles(loaded)
 
       return loaded
     }),
-    loadParts(lists.shows, SHOWS_PER_PART, fetchWatchedSeasons),
-    attemptAsync(() => fetchMatches(ids, addProgress)),
+    loadParts(showIds, SHOWS_PER_PART, fetchWatchedSeasons),
+    attemptAsync(() => fetchMatches(titleIds, addProgress)),
   ])
 
   const seasonsById = new Map(seasons)

@@ -126,7 +126,7 @@ describe("main page", () => {
   })
 
   test("explains that the profile is empty", async () => {
-    fetchProfile.mockResolvedValue({ ...PROFILE, lists: { shows: [], want: [], watched: [] } })
+    fetchProfile.mockResolvedValue({ ...PROFILE, showIds: [], titleIds: [] })
     await submit("user")
 
     expect(wrapper.find("[data-testid=error]").text()).toContain("The profile is empty")

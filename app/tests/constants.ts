@@ -69,7 +69,8 @@ export const UNKNOWN_MOVIE: LibraryTitle = {
 export const PROFILE: Profile = {
   id: 5,
   isPrivate: false,
-  lists: { shows: [3], want: [], watched: [1] },
   name: "Jane Doe",
+  showIds: [3],
+  titleIds: [3, 1],
   username: "user",
 }

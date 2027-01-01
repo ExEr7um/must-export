@@ -11,18 +11,13 @@ const { profile, progress } = defineProps<{
 const { n, t } = useI18n()
 
 const percent = computed(() => Math.floor(progress * 100))
-const count = computed(() => {
-  const { shows, want, watched } = profile.lists
-
-  return new Set([...shows, ...want, ...watched]).size
-})
 </script>
 
 <template>
   <div class="space-y-6" data-testid="progress">
     <UUser
       :avatar="{ alt: profile.name, src: profile.avatarUrl }"
-      :description="t('loading', { count: n(count) })"
+      :description="t('loading', { count: n(profile.titleIds.length) })"
       :name="profile.name"
       size="3xl"
       :ui="{ description: 'text-base', name: 'text-xl font-bold tracking-tight' }"
