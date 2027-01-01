@@ -14,7 +14,7 @@ const { t } = useI18n()
 const importUrls: Partial<Record<ExportTarget, string>> = {
   letterboxd: "https://letterboxd.com/import/",
   simkl: "https://simkl.com/apps/import/",
-  trakt: "https://app.trakt.tv/settings/data",
+  trakt: "https://app.trakt.tv/settings/data?source=trakt-json",
 }
 </script>
 
