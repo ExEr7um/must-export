@@ -24,7 +24,7 @@ Shows you have stopped watching are exported too. Must hides them from the profi
 
 ## How it works
 
-The browser loads the profile straight from Must and creates the files itself. The server is needed only to find titles in TMDB: it hides the token and keeps a cache, so popular titles are searched for once for everyone.
+The browser loads the profile straight from Must and creates the files itself. The server finds titles in TMDB: it hides the token and keeps a cache, so popular titles are searched for once for everyone. It also checks whether Must is down.
 
 ## Development
 
@@ -54,6 +54,8 @@ bun run build
 bun run deploy
 bunx wrangler secret put NUXT_TMDB_TOKEN --config .output/server/wrangler.json
 ```
+
+New versions are released with the **Release** workflow on GitHub. It writes the changelog, creates a version and updates the `release` branch, which Cloudflare builds and deploys.
 
 Restart the dev server after a build: NuxtHub keeps the connection to the database in `node_modules`, and the build replaces it with D1.
 

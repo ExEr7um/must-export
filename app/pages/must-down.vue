@@ -1,8 +1,4 @@
 <script setup lang="ts">
-import { FetchError } from "ofetch"
-
-import { mustFetch } from "#shared/utils/must"
-
 const { t } = useI18n()
 const localePath = useLocalePath()
 
@@ -15,26 +11,16 @@ useSeoMeta({
   title: () => t("seo.title"),
 })
 
-// The page is prerendered, so the request goes from the browser of the visitor
-const { data, refresh, status } = useLazyAsyncData(
-  "mustStatus",
-  async () => {
-    try {
-      // The official account of Must
-      await mustFetch("/users/uri/must", { retry: 0, timeout: 15 * 1000 }) // 15 seconds
-    } catch (error) {
-      // Errors like 404 also mean that the server works
-      return error instanceof FetchError && error.status && error.status < 500 ? "up" : "down"
-    }
+// The page is prerendered, so the check starts in the browser. The server sends the request to Must:
+// from there a problem of the visitor's network does not look like an outage
+const { data, refresh, status } = useLazyFetch("/api/status", { server: false })
 
-    return "up"
-  },
-  { server: false },
-)
+const state = computed(() => {
+  if (status.value === "error") return "failed"
+  if (status.value !== "success" || !data.value) return "checking"
 
-const state = computed(() =>
-  status.value === "success" && data.value ? data.value : ("checking" as const),
-)
+  return data.value.isUp ? "up" : "down"
+})
 </script>
 
 <template>
@@ -56,12 +42,14 @@ const state = computed(() =>
           :class="{
             'animate-spin text-muted': state === 'checking',
             'text-error': state === 'down',
+            'text-warning': state === 'failed',
             'text-success': state === 'up',
           }"
           :name="
             {
               checking: 'i-lucide-loader-circle',
               down: 'i-lucide-circle-x',
+              failed: 'i-lucide-circle-alert',
               up: 'i-lucide-circle-check',
             }[state]
           "
@@ -132,8 +120,11 @@ en:
       description: Sending a request to its server.
       title: Checking…
     down:
-      description: If other sites open, the problem is most likely in Must itself. Export does not work now either.
+      description: The problem is in Must itself, not in your internet. Export does not work now either.
       title: Must does not respond
+    failed:
+      description: Our server did not respond. Check your internet and try again.
+      title: Could not check
     up:
       description: You can export your history. If the app still does not load, try another network.
       title: Must responds
@@ -160,8 +151,11 @@ ru:
       description: Отправляем запрос на его сервер.
       title: Проверяем…
     down:
-      description: Если другие сайты открываются, дело, скорее всего, в самом Must. Экспорт сейчас тоже не сработает.
+      description: Дело в самом Must, а не в твоем интернете. Экспорт сейчас тоже не сработает.
       title: Must не отвечает
+    failed:
+      description: Наш сервер не ответил. Проверь интернет и попробуй еще раз.
+      title: Не удалось проверить
     up:
       description: Историю можно экспортировать. Если приложение все равно не загружается, попробуй другую сеть.
       title: Must отвечает
