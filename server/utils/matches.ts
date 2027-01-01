@@ -8,17 +8,12 @@ import { findTmdbMatch } from "~~/server/utils/tmdb"
 import type { MatchesResponse } from "#shared/schemas/match"
 import type { MustProduct } from "#shared/utils/must"
 
+import { MATCHES_MAX_SEARCHES } from "#shared/utils/matches"
 import { mustFetch } from "#shared/utils/must"
 
 /** New seasons appear in TMDB, so shows are searched again more often than movies */
 const SHOW_LIFETIME = 7 * 24 * 60 * 60 * 1000 // 7 days
 const MOVIE_LIFETIME = 90 * 24 * 60 * 60 * 1000 // 90 days
-
-/**
- * How many titles are searched per request. A title takes about 1 ms of CPU, and a Cloudflare Worker
- * on the free plan has only 10 ms.
- */
-const MAX_SEARCHES = 6
 
 /**
  * Finds titles from Must in TMDB. Returns everything found before for anyone and searches for a part
@@ -55,9 +50,9 @@ export async function findMatches(ids: number[]): Promise<MatchesResponse> {
   if (missingIds.length === 0) return { matches: stored, pendingIds: [] }
 
   try {
-    const found = await searchMatches(missingIds.slice(0, MAX_SEARCHES))
+    const found = await searchMatches(missingIds.slice(0, MATCHES_MAX_SEARCHES))
 
-    return { matches: [...stored, ...found], pendingIds: missingIds.slice(MAX_SEARCHES) }
+    return { matches: [...stored, ...found], pendingIds: missingIds.slice(MATCHES_MAX_SEARCHES) }
   } catch (error) {
     if (!(error instanceof FetchError)) throw error
 
